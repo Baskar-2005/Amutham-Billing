@@ -1,6 +1,7 @@
-import { ReactNode, useEffect } from 'react';
+import { ReactNode, useEffect, useState } from 'react';
 import { useLocation } from 'wouter';
 import { Sidebar } from './sidebar';
+import { cn } from '@/lib/utils';
 
 interface AuthLayoutProps {
   children: ReactNode;
@@ -8,7 +9,10 @@ interface AuthLayoutProps {
 
 export function AuthLayout({ children }: AuthLayoutProps) {
   const [location, setLocation] = useLocation();
-  
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+    return localStorage.getItem('sidebar_collapsed') === 'true';
+  });
+
   useEffect(() => {
     const token = localStorage.getItem('auth_token');
     
@@ -21,6 +25,14 @@ export function AuthLayout({ children }: AuthLayoutProps) {
     }
   }, [location, setLocation]);
 
+  const handleToggle = () => {
+    setSidebarCollapsed((prev) => {
+      const next = !prev;
+      localStorage.setItem('sidebar_collapsed', String(next));
+      return next;
+    });
+  };
+
   const isLoginPage = location === '/login';
 
   if (isLoginPage) {
@@ -29,8 +41,8 @@ export function AuthLayout({ children }: AuthLayoutProps) {
 
   return (
     <div className="flex min-h-screen">
-      <Sidebar />
-      <main className="flex-1 ml-64 bg-background">
+      <Sidebar collapsed={sidebarCollapsed} onToggle={handleToggle} />
+      <main className={cn('flex-1 bg-background transition-all duration-200', sidebarCollapsed ? 'ml-16' : 'ml-64')}>
         {children}
       </main>
     </div>
