@@ -86,14 +86,14 @@
   --card-foreground: 222 47% 11%;
   --card-border: 214 32% 91%;
 
-  --sidebar: 0 0% 100%;
-  --sidebar-foreground: 222 47% 11%;
-  --sidebar-border: 214 32% 91%;
-  --sidebar-primary: 221 83% 53%;
+  --sidebar: 213 52% 20%;
+  --sidebar-foreground: 210 40% 92%;
+  --sidebar-border: 213 52% 16%;
+  --sidebar-primary: 221 83% 62%;
   --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 210 40% 96%;
-  --sidebar-accent-foreground: 222 47% 11%;
-  --sidebar-ring: 221 83% 53%;
+  --sidebar-accent: 213 52% 28%;
+  --sidebar-accent-foreground: 210 40% 96%;
+  --sidebar-ring: 221 83% 62%;
 
   --popover: 0 0% 100%;
   --popover-foreground: 222 47% 11%;

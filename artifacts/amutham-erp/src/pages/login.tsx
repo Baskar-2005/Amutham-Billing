@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { motion } from 'framer-motion';
+import { Sparkles, Lock, User } from 'lucide-react';
 
 export default function Login() {
   const [, setLocation] = useLocation();
@@ -39,65 +40,74 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen w-full bg-background flex items-center justify-center p-4">
+    <div className="min-h-screen w-full bg-gradient-to-br from-[hsl(213,52%,18%)] via-[hsl(213,52%,22%)] to-[hsl(221,83%,30%)] flex items-center justify-center p-4">
       <motion.div
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.5 }}
-        className="w-full max-w-md"
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.45 }}
+        className="w-full max-w-sm"
       >
-        <div className="glass-card rounded-2xl p-8 shadow-2xl">
-          <div className="text-center mb-8">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-primary to-accent text-4xl mb-4 shadow-lg">
-              🎆
-            </div>
-            <h1 className="text-3xl font-bold mb-2">Amutham Crackers</h1>
-            <p className="text-muted-foreground">Sign in to your Business OS</p>
+        {/* Brand */}
+        <div className="text-center mb-8">
+          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-white/10 ring-1 ring-white/20 mb-4">
+            <Sparkles className="w-7 h-7 text-white" />
           </div>
+          <h1 className="text-2xl font-bold text-white tracking-tight">Amutham Crackers</h1>
+          <p className="text-white/60 text-sm mt-1">Sign in to your Business OS</p>
+        </div>
 
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div className="space-y-2">
-              <Label htmlFor="username">Username</Label>
-              <Input
-                id="username"
-                type="text"
-                placeholder="Enter your username"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                required
-                data-testid="input-username"
-                className="h-12"
-              />
+        {/* Card */}
+        <div className="bg-white rounded-2xl shadow-2xl p-7">
+          <form onSubmit={handleSubmit} className="space-y-5">
+            <div className="space-y-1.5">
+              <Label htmlFor="username" className="text-sm font-medium text-gray-700">Username</Label>
+              <div className="relative">
+                <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+                <Input
+                  id="username"
+                  type="text"
+                  placeholder="Enter your username"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  required
+                  data-testid="input-username"
+                  className="h-11 pl-9 text-sm"
+                  autoComplete="username"
+                />
+              </div>
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
-              <Input
-                id="password"
-                type="password"
-                placeholder="Enter your password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                data-testid="input-password"
-                className="h-12"
-              />
+            <div className="space-y-1.5">
+              <Label htmlFor="password" className="text-sm font-medium text-gray-700">Password</Label>
+              <div className="relative">
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
+                <Input
+                  id="password"
+                  type="password"
+                  placeholder="Enter your password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  data-testid="input-password"
+                  className="h-11 pl-9 text-sm"
+                  autoComplete="current-password"
+                />
+              </div>
             </div>
 
             <Button
               type="submit"
-              className="w-full h-12 text-base font-semibold"
+              className="w-full h-11 text-sm font-semibold mt-1 cursor-pointer"
               disabled={loginMutation.isPending}
               data-testid="button-login"
             >
-              {loginMutation.isPending ? 'Signing in...' : 'Sign In'}
+              {loginMutation.isPending ? 'Signing in…' : 'Sign In'}
             </Button>
           </form>
 
-          <div className="mt-6 text-center text-sm text-muted-foreground">
-            <p>Premium Firecrackers Retail & Wholesale</p>
-            <p className="mt-1">Tamil Nadu</p>
-          </div>
+          <p className="mt-6 text-center text-xs text-gray-400">
+            Premium Firecrackers · Retail & Wholesale · Tamil Nadu
+          </p>
         </div>
       </motion.div>
     </div>
