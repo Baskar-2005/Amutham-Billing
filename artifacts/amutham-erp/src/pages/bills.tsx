@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useGetBills, useGetBillStats } from '@workspace/api-client-react';
+import { useGetBills, useGetBillStats, useGetSettings } from '@workspace/api-client-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import {
   Search, FileText, TrendingUp, AlertCircle, ChevronDown, ChevronUp,
@@ -75,20 +75,20 @@ function MiniStat({ label, value, icon: Icon, accent }: {
 
 // ── expanded bill row ────────────────────────────────────────────────────────
 
-function BillDetailRow({ bill }: { bill: any }) {
+function BillDetailRow({ bill, settings }: { bill: any; settings?: any }) {
   const items: any[] = bill.items ?? [];
   return (
     <div className="border-t border-zinc-800 bg-zinc-950/60 px-4 pb-4 pt-3">
       {/* PDF Actions */}
       <div className="flex gap-2 mb-3 justify-end">
         <button
-          onClick={(e) => { e.stopPropagation(); generateBillPdf(bill, 'print'); }}
+          onClick={(e) => { e.stopPropagation(); generateBillPdf(bill, 'print', settings); }}
           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 hover:border-amber-500/40 text-zinc-300 hover:text-amber-400 text-xs font-semibold transition-all"
         >
           <Printer className="w-3.5 h-3.5" /> Print Bill
         </button>
         <button
-          onClick={(e) => { e.stopPropagation(); generateBillPdf(bill, 'download'); }}
+          onClick={(e) => { e.stopPropagation(); generateBillPdf(bill, 'download', settings); }}
           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 hover:border-amber-500/60 text-amber-400 text-xs font-semibold transition-all"
         >
           <Download className="w-3.5 h-3.5" /> Download PDF
@@ -213,6 +213,7 @@ export default function Bills() {
     limit: 50,
   });
   const { data: stats, isLoading: statsLoading } = useGetBillStats();
+  const { data: settings } = useGetSettings();
 
   const bills = billsData?.bills ?? [];
 
@@ -365,7 +366,7 @@ export default function Bills() {
                   </button>
 
                   {/* Expanded Detail */}
-                  {isOpen && <BillDetailRow bill={bill} />}
+                  {isOpen && <BillDetailRow bill={bill} settings={settings} />}
                 </div>
               );
             })}

@@ -26,8 +26,34 @@ function fmt(n: number) {
   return n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
+// ── Settings type ─────────────────────────────────────────────────────────────
+interface BillSettings {
+  businessName?: string;
+  businessAddress?: string;
+  phone?: string;
+  email?: string | null;
+  gstNumber?: string | null;
+  invoiceFooter?: string | null;
+}
+
 // ── HTML Builder ─────────────────────────────────────────────────────────────
-function buildBillHtml(bill: any): string {
+function buildBillHtml(bill: any, settings?: BillSettings): string {
+  const bizName    = settings?.businessName    ?? 'AMUTHAM CRACKERS';
+  const bizAddr    = settings?.businessAddress ?? '14, Bazaar Street, Sivakasi – 626 123, Tamil Nadu';
+  const bizPhone   = settings?.phone           ?? '9843099000';
+  const bizEmail   = settings?.email           ?? 'info@amuthamcrackers.com';
+  const bizGst     = settings?.gstNumber       ?? 'TN33ZZ0001Z1Z1';
+  const bizFooter  = settings?.invoiceFooter   ?? 'Thank you for shopping at Amutham Crackers!';
+
+  // Format business name for display: last word gets amber colour
+  const nameParts  = bizName.trim().split(/\s+/);
+  const nameMain   = nameParts.slice(0, -1).join(' ');
+  const nameLast   = nameParts[nameParts.length - 1] ?? '';
+  const bizNameHtml = nameMain
+    ? `${nameMain.toUpperCase()} <span>${nameLast.toUpperCase()}</span>`
+    : `<span>${nameLast.toUpperCase()}</span>`;
+
+  const contactLine = [bizPhone ? `+91-${bizPhone}` : null, bizEmail].filter(Boolean).join(' &nbsp;·&nbsp; ');
   const items: any[] = bill.items ?? [];
   const hasDiscount = items.some((it: any) => it.discount > 0);
 
@@ -273,7 +299,7 @@ td.bold{font-weight:700;color:#111;}
 
   <!-- TOP BAR -->
   <div class="top-bar">
-    <div><span class="gstin">GSTIN : TN33ZZ0001Z1Z1</span></div>
+    <div><span class="gstin">GSTIN : ${bizGst}</span></div>
     <div class="top-bar-center">Tax Invoice</div>
     <div class="top-bar-right">Original / Duplicate Bill</div>
   </div>
@@ -288,9 +314,9 @@ td.bold{font-weight:700;color:#111;}
       </svg>
     </div>
     <div>
-      <div class="co-name">AMUTHAM <span>CRACKERS</span></div>
-      <div class="co-addr">14, Bazaar Street, Sivakasi – 626 123, Tamil Nadu</div>
-      <div class="co-contact">Contact : +91-9843099000 &nbsp;·&nbsp; info@amuthamcrackers.com</div>
+      <div class="co-name">${bizNameHtml}</div>
+      <div class="co-addr">${bizAddr}</div>
+      <div class="co-contact">Contact : ${contactLine}</div>
     </div>
   </div>
 
@@ -385,17 +411,17 @@ td.bold{font-weight:700;color:#111;}
       </div>
     </div>
     <div class="decl-col" style="text-align:right;">
-      <div class="decl-title" style="text-align:right;">For, Amutham Crackers</div>
+      <div class="decl-title" style="text-align:right;">For, ${bizName}</div>
       <div class="sign-area">
         <div style="height:32px;"></div>
-        <div class="co-name-sign">AMUTHAM CRACKERS</div>
+        <div class="co-name-sign">${bizName.toUpperCase()}</div>
         Authorised Signatory
       </div>
     </div>
   </div>
 
   <!-- FOOTER -->
-  <div class="footer">Thank you for shopping at Amutham Crackers! Happy Diwali! 🎆</div>
+  <div class="footer">${bizFooter}</div>
 
 </div>
 </body>
@@ -403,8 +429,8 @@ td.bold{font-weight:700;color:#111;}
 }
 
 // ── Public API ────────────────────────────────────────────────────────────────
-export function generateBillPdf(bill: any, _action: 'download' | 'print' = 'print') {
-  const html = buildBillHtml(bill);
+export function generateBillPdf(bill: any, _action: 'download' | 'print' = 'print', settings?: BillSettings) {
+  const html = buildBillHtml(bill, settings);
   const blob = new Blob([html], { type: 'text/html' });
   const url  = URL.createObjectURL(blob);
   const win  = window.open(url, '_blank');
