@@ -35,7 +35,7 @@ const CATEGORY_COLORS: Record<string, string> = {
   'Rockets':        'bg-blue-500/15 text-blue-300 border-blue-500/30',
 };
 function catColor(cat: string) {
-  return CATEGORY_COLORS[cat] ?? 'bg-zinc-700/50 text-zinc-300 border-zinc-700';
+  return CATEGORY_COLORS[cat] ?? 'bg-zinc-700/50 text-foreground/80 border-border';
 }
 
 // ── Product Card ───────────────────────────────────────────────────────────
@@ -55,11 +55,11 @@ function ProductCard({
     : 0;
 
   return (
-    <div className="group relative bg-zinc-900 border border-zinc-800 rounded-2xl p-5 hover:border-zinc-700 hover:shadow-xl hover:shadow-black/40 transition-all duration-200">
+    <div className="group relative bg-card border border-border rounded-2xl p-5 hover:border-border hover:shadow-xl hover:shadow-black/40 transition-all duration-200">
       {/* Status pill */}
       <div className="absolute top-4 right-4 flex items-center gap-1.5">
         {product.status !== 'active' && (
-          <span className="text-xs px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-500 border border-zinc-700">
+          <span className="text-xs px-2 py-0.5 rounded-full bg-secondary text-muted-foreground border border-border">
             Inactive
           </span>
         )}
@@ -71,9 +71,9 @@ function ProductCard({
           <Package className="w-5 h-5 text-amber-400" />
         </div>
         <div className="min-w-0 flex-1 pr-12">
-          <h3 className="font-semibold text-zinc-100 text-sm leading-tight truncate">{product.name}</h3>
+          <h3 className="font-semibold text-foreground text-sm leading-tight truncate">{product.name}</h3>
           {product.barcode && (
-            <p className="text-xs text-zinc-600 font-mono mt-0.5 flex items-center gap-1">
+            <p className="text-xs text-muted-foreground/60 font-mono mt-0.5 flex items-center gap-1">
               <Hash className="w-2.5 h-2.5" />{product.barcode}
             </p>
           )}
@@ -86,18 +86,18 @@ function ProductCard({
       {/* Price row */}
       <div className="flex items-end justify-between mb-3">
         <div>
-          <p className="text-2xl font-bold text-zinc-100">₹{fmt(product.sellingPrice)}</p>
-          <p className="text-xs text-zinc-600 mt-0.5">MRP ₹{fmt(product.mrp)}
+          <p className="text-2xl font-bold text-foreground">₹{fmt(product.sellingPrice)}</p>
+          <p className="text-xs text-muted-foreground/60 mt-0.5">MRP ₹{fmt(product.mrp)}
             {discount > 0 && (
               <span className="ml-1.5 text-emerald-400 font-medium">{discount}% off</span>
             )}
           </p>
         </div>
         <div className="text-right">
-          <p className="text-xs text-zinc-500 flex items-center gap-1 justify-end">
+          <p className="text-xs text-muted-foreground flex items-center gap-1 justify-end">
             <Percent className="w-3 h-3" /> GST
           </p>
-          <p className="text-lg font-bold text-zinc-300">{product.gstPercent}%</p>
+          <p className="text-lg font-bold text-foreground/80">{product.gstPercent}%</p>
         </div>
       </div>
 
@@ -107,12 +107,12 @@ function ProductCard({
           <span className={`inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full border font-medium ${ss.cls}`}>
             {ss.label}
           </span>
-          <span className="text-xs text-zinc-500">
-            <span className={ss.pct < 50 ? 'text-amber-400 font-semibold' : 'text-zinc-300 font-semibold'}>{product.stock}</span>
-            <span className="text-zinc-600"> / min {product.minStock} {product.unit}</span>
+          <span className="text-xs text-muted-foreground">
+            <span className={ss.pct < 50 ? 'text-amber-400 font-semibold' : 'text-foreground/80 font-semibold'}>{product.stock}</span>
+            <span className="text-muted-foreground/60"> / min {product.minStock} {product.unit}</span>
           </span>
         </div>
-        <div className="h-1.5 bg-zinc-800 rounded-full overflow-hidden">
+        <div className="h-1.5 bg-secondary rounded-full overflow-hidden">
           <div
             className={`h-full rounded-full transition-all ${ss.bar}`}
             style={{ width: `${Math.max(ss.pct, 4)}%` }}
@@ -121,16 +121,16 @@ function ProductCard({
       </div>
 
       {/* Actions */}
-      <div className="flex gap-2 pt-3 border-t border-zinc-800">
+      <div className="flex gap-2 pt-3 border-t border-border">
         <button
           onClick={() => onEdit(product)}
-          className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-zinc-100 text-xs font-medium transition-colors"
+          className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl bg-secondary hover:bg-secondary/70 text-foreground/80 hover:text-foreground text-xs font-medium transition-colors"
         >
           <Edit2 className="w-3.5 h-3.5" /> Edit
         </button>
         <button
           onClick={() => onDelete(product.id)}
-          className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-zinc-800 hover:bg-red-500/20 text-zinc-500 hover:text-red-400 text-xs font-medium transition-colors"
+          className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-secondary hover:bg-red-500/20 text-muted-foreground hover:text-red-400 text-xs font-medium transition-colors"
         >
           <Trash2 className="w-3.5 h-3.5" />
         </button>
@@ -177,17 +177,17 @@ function ProductModal({
     <>
       <div className="fixed inset-0 bg-black/70 z-40 backdrop-blur-sm" onClick={onClose} />
       <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-        <div className="w-full max-w-xl bg-[#0d0d10] border border-zinc-800 rounded-2xl shadow-2xl flex flex-col max-h-[90vh]">
+        <div className="w-full max-w-xl bg-card border border-border rounded-2xl shadow-2xl flex flex-col max-h-[90vh]">
           {/* Header */}
-          <div className="flex items-center justify-between px-6 py-4 border-b border-zinc-800 flex-shrink-0">
+          <div className="flex items-center justify-between px-6 py-4 border-b border-border flex-shrink-0">
             <div className="flex items-center gap-3">
               <div className="w-8 h-8 rounded-xl bg-amber-500/10 flex items-center justify-center">
                 <Package className="w-4 h-4 text-amber-400" />
               </div>
-              <h2 className="font-bold text-zinc-100">{editing ? 'Edit Product' : 'New Product'}</h2>
+              <h2 className="font-bold text-foreground">{editing ? 'Edit Product' : 'New Product'}</h2>
             </div>
-            <button onClick={onClose} className="w-7 h-7 rounded-lg bg-zinc-800 hover:bg-zinc-700 flex items-center justify-center transition-colors">
-              <X className="w-4 h-4 text-zinc-400" />
+            <button onClick={onClose} className="w-7 h-7 rounded-lg bg-secondary hover:bg-secondary/70 flex items-center justify-center transition-colors">
+              <X className="w-4 h-4 text-muted-foreground" />
             </button>
           </div>
 
@@ -197,80 +197,80 @@ function ProductModal({
               {/* Name + Category */}
               <div className="grid grid-cols-2 gap-4">
                 <div className="col-span-2 space-y-1.5">
-                  <label className="text-xs font-medium text-zinc-400 uppercase tracking-wider">Product Name</label>
+                  <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Product Name</label>
                   <input name="name" required defaultValue={editing?.name}
-                    className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/20 transition-all" />
+                    className="w-full bg-card border border-border rounded-xl px-3 py-2.5 text-sm text-foreground placeholder-muted-foreground/50 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/20 transition-all" />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-zinc-400 uppercase tracking-wider">Category</label>
+                  <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Category</label>
                   <input name="category" required defaultValue={editing?.category}
-                    className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/20 transition-all"
+                    className="w-full bg-card border border-border rounded-xl px-3 py-2.5 text-sm text-foreground placeholder-muted-foreground/50 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/20 transition-all"
                     placeholder="e.g. Ground Chakkar" />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-zinc-400 uppercase tracking-wider">Barcode (optional)</label>
+                  <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Barcode (optional)</label>
                   <input name="barcode" defaultValue={editing?.barcode || ''}
-                    className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/20 transition-all font-mono"
+                    className="w-full bg-card border border-border rounded-xl px-3 py-2.5 text-sm text-foreground placeholder-muted-foreground/50 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/20 transition-all font-mono"
                     placeholder="BAR001" />
                 </div>
               </div>
 
               {/* Pricing */}
               <div>
-                <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3 flex items-center gap-1.5">
                   <TrendingUp className="w-3 h-3" /> Pricing
                 </p>
                 <div className="grid grid-cols-3 gap-3">
                   <div className="space-y-1.5">
-                    <label className="text-xs text-zinc-500">MRP (₹)</label>
+                    <label className="text-xs text-muted-foreground">MRP (₹)</label>
                     <input name="mrp" type="number" step="0.01" required defaultValue={editing?.mrp}
-                      className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-zinc-100 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/20 transition-all" />
+                      className="w-full bg-card border border-border rounded-xl px-3 py-2.5 text-sm text-foreground focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/20 transition-all" />
                   </div>
                   <div className="space-y-1.5">
-                    <label className="text-xs text-zinc-500">Selling Price (₹)</label>
+                    <label className="text-xs text-muted-foreground">Selling Price (₹)</label>
                     <input name="sellingPrice" type="number" step="0.01" required defaultValue={editing?.sellingPrice}
-                      className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-zinc-100 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/20 transition-all" />
+                      className="w-full bg-card border border-border rounded-xl px-3 py-2.5 text-sm text-foreground focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/20 transition-all" />
                   </div>
                   <div className="space-y-1.5">
-                    <label className="text-xs text-zinc-500">GST (%)</label>
+                    <label className="text-xs text-muted-foreground">GST (%)</label>
                     <input name="gstPercent" type="number" step="0.01" required defaultValue={editing?.gstPercent}
-                      className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-zinc-100 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/20 transition-all" />
+                      className="w-full bg-card border border-border rounded-xl px-3 py-2.5 text-sm text-foreground focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/20 transition-all" />
                   </div>
                 </div>
               </div>
 
               {/* Stock */}
               <div>
-                <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-3 flex items-center gap-1.5">
+                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3 flex items-center gap-1.5">
                   <BarChart3 className="w-3 h-3" /> Stock
                 </p>
                 <div className="grid grid-cols-3 gap-3">
                   <div className="space-y-1.5">
-                    <label className="text-xs text-zinc-500">Stock Qty</label>
+                    <label className="text-xs text-muted-foreground">Stock Qty</label>
                     <input name="stock" type="number" required defaultValue={editing?.stock}
-                      className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-zinc-100 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/20 transition-all" />
+                      className="w-full bg-card border border-border rounded-xl px-3 py-2.5 text-sm text-foreground focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/20 transition-all" />
                   </div>
                   <div className="space-y-1.5">
-                    <label className="text-xs text-zinc-500">Min Stock</label>
+                    <label className="text-xs text-muted-foreground">Min Stock</label>
                     <input name="minStock" type="number" required defaultValue={editing?.minStock}
-                      className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-zinc-100 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/20 transition-all" />
+                      className="w-full bg-card border border-border rounded-xl px-3 py-2.5 text-sm text-foreground focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/20 transition-all" />
                   </div>
                   <div className="space-y-1.5">
-                    <label className="text-xs text-zinc-500">Unit</label>
+                    <label className="text-xs text-muted-foreground">Unit</label>
                     <input name="unit" required defaultValue={editing?.unit} placeholder="box / pcs"
-                      className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-zinc-100 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/20 transition-all" />
+                      className="w-full bg-card border border-border rounded-xl px-3 py-2.5 text-sm text-foreground focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/20 transition-all" />
                   </div>
                 </div>
               </div>
 
               {/* Status */}
               <div className="space-y-2">
-                <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wider">Status</p>
+                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Status</p>
                 <div className="flex gap-3">
                   {['active', 'inactive'].map(s => (
                     <label key={s} className="flex items-center gap-2 cursor-pointer">
                       <input type="radio" name="status" value={s} defaultChecked={(editing?.status ?? 'active') === s} className="hidden peer" />
-                      <span className="peer-checked:bg-amber-500 peer-checked:border-amber-500 peer-checked:text-black border border-zinc-700 text-zinc-400 text-xs font-medium px-3 py-1.5 rounded-lg transition-all capitalize">
+                      <span className="peer-checked:bg-amber-500 peer-checked:border-amber-500 peer-checked:text-black border border-border text-muted-foreground text-xs font-medium px-3 py-1.5 rounded-lg transition-all capitalize">
                         {s}
                       </span>
                     </label>
@@ -280,9 +280,9 @@ function ProductModal({
             </div>
 
             {/* Footer */}
-            <div className="flex gap-3 px-6 py-4 border-t border-zinc-800 flex-shrink-0">
+            <div className="flex gap-3 px-6 py-4 border-t border-border flex-shrink-0">
               <button type="button" onClick={onClose}
-                className="flex-1 py-2.5 rounded-xl border border-zinc-700 text-zinc-400 hover:text-zinc-200 hover:border-zinc-600 text-sm font-medium transition-colors">
+                className="flex-1 py-2.5 rounded-xl border border-border text-muted-foreground hover:text-foreground hover:border-border text-sm font-medium transition-colors">
                 Cancel
               </button>
               <button type="submit" disabled={loading}
@@ -366,12 +366,12 @@ export default function Products() {
   const selectedStatusLabel = STATUS_OPTIONS.find(o => o.value === statusFilter)?.label ?? 'All Status';
 
   return (
-    <div className="min-h-screen bg-[#09090b] text-zinc-200 p-6 space-y-6">
+    <div className="min-h-screen bg-background text-foreground p-6 space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-zinc-100 tracking-tight">Products Catalog</h1>
-          <p className="text-zinc-500 text-sm mt-1">{products.length} products · manage pricing, stock & categories</p>
+          <h1 className="text-3xl font-bold text-foreground tracking-tight">Products Catalog</h1>
+          <p className="text-muted-foreground text-sm mt-1">{products.length} products · manage pricing, stock & categories</p>
         </div>
         <button
           onClick={() => { setEditingProduct(null); setIsDialogOpen(true); }}
@@ -385,17 +385,17 @@ export default function Products() {
       {/* Stats strip */}
       <div className="grid grid-cols-4 gap-3">
         {[
-          { label: 'Total Products', val: products.length,  icon: Layers,        cls: 'text-zinc-100',    bg: 'bg-zinc-800' },
+          { label: 'Total Products', val: products.length,  icon: Layers,        cls: 'text-foreground',    bg: 'bg-secondary' },
           { label: 'Active',         val: totalActive,       icon: Check,         cls: 'text-emerald-400', bg: 'bg-emerald-500/10' },
           { label: 'Low Stock',      val: lowStock,          icon: AlertTriangle, cls: 'text-amber-400',   bg: 'bg-amber-500/10' },
           { label: 'Out of Stock',   val: outOfStock,        icon: Package,       cls: 'text-red-400',     bg: 'bg-red-500/10' },
         ].map(s => (
-          <div key={s.label} className="bg-zinc-900 border border-zinc-800 rounded-2xl px-4 py-3 flex items-center gap-3">
+          <div key={s.label} className="bg-card border border-border rounded-2xl px-4 py-3 flex items-center gap-3">
             <div className={`w-9 h-9 rounded-xl ${s.bg} flex items-center justify-center flex-shrink-0`}>
               <s.icon className={`w-4 h-4 ${s.cls}`} />
             </div>
             <div>
-              <p className="text-xs text-zinc-500">{s.label}</p>
+              <p className="text-xs text-muted-foreground">{s.label}</p>
               <p className={`text-xl font-bold ${s.cls}`}>{s.val}</p>
             </div>
           </div>
@@ -406,12 +406,12 @@ export default function Products() {
       <div className="flex gap-3 items-center">
         {/* Search */}
         <div className="relative flex-1 max-w-sm">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-600" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground/60" />
           <input
             placeholder="Search products…"
             value={search}
             onChange={e => setSearch(e.target.value)}
-            className="w-full bg-zinc-900 border border-zinc-800 rounded-xl pl-9 pr-3 py-2.5 text-sm text-zinc-200 placeholder-zinc-600 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/20 transition-all"
+            className="w-full bg-card border border-border rounded-xl pl-9 pr-3 py-2.5 text-sm text-foreground placeholder-muted-foreground/50 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/20 transition-all"
             data-testid="input-search-products"
           />
         </div>
@@ -425,7 +425,7 @@ export default function Products() {
               className={`flex-shrink-0 text-xs font-medium px-3 py-1.5 rounded-full border transition-all ${
                 categoryFilter === cat
                   ? 'bg-amber-500 border-amber-500 text-black'
-                  : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:border-zinc-600'
+                  : 'bg-card border-border text-muted-foreground hover:border-border'
               }`}
             >
               {cat || 'All'}
@@ -437,17 +437,17 @@ export default function Products() {
         <div className="relative flex-shrink-0">
           <button
             onClick={() => setShowStatusDrop(v => !v)}
-            className="flex items-center gap-2 bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-zinc-300 hover:border-zinc-700 transition-all"
+            className="flex items-center gap-2 bg-card border border-border rounded-xl px-3 py-2.5 text-sm text-foreground/80 hover:border-border transition-all"
           >
-            {selectedStatusLabel} <ChevronDown className="w-3.5 h-3.5 text-zinc-500" />
+            {selectedStatusLabel} <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />
           </button>
           {showStatusDrop && (
-            <div className="absolute right-0 top-full mt-1 bg-zinc-900 border border-zinc-700 rounded-xl shadow-2xl z-20 overflow-hidden min-w-36">
+            <div className="absolute right-0 top-full mt-1 bg-card border border-border rounded-xl shadow-2xl z-20 overflow-hidden min-w-36">
               {STATUS_OPTIONS.map(o => (
                 <button
                   key={o.value}
                   onClick={() => { setStatusFilter(o.value); setShowStatusDrop(false); }}
-                  className={`w-full text-left px-4 py-2.5 text-sm transition-colors hover:bg-zinc-800 ${statusFilter === o.value ? 'text-amber-400' : 'text-zinc-300'}`}
+                  className={`w-full text-left px-4 py-2.5 text-sm transition-colors hover:bg-secondary ${statusFilter === o.value ? 'text-amber-400' : 'text-foreground/80'}`}
                 >
                   {o.label}
                 </button>
@@ -460,15 +460,15 @@ export default function Products() {
       {/* Grid */}
       {isLoading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-          {[...Array(8)].map((_, i) => <div key={i} className="h-56 bg-zinc-900 rounded-2xl animate-pulse" />)}
+          {[...Array(8)].map((_, i) => <div key={i} className="h-56 bg-card rounded-2xl animate-pulse" />)}
         </div>
       ) : products.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20">
-          <div className="w-16 h-16 rounded-2xl bg-zinc-800 flex items-center justify-center mb-4">
-            <Package className="w-7 h-7 text-zinc-600" />
+          <div className="w-16 h-16 rounded-2xl bg-secondary flex items-center justify-center mb-4">
+            <Package className="w-7 h-7 text-muted-foreground/60" />
           </div>
-          <p className="text-zinc-400 font-medium">No products found</p>
-          <p className="text-xs text-zinc-600 mt-1">Try changing your filters or add a new product</p>
+          <p className="text-muted-foreground font-medium">No products found</p>
+          <p className="text-xs text-muted-foreground/60 mt-1">Try changing your filters or add a new product</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">

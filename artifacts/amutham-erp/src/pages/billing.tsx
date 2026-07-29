@@ -167,37 +167,37 @@ export default function Billing() {
   };
 
   return (
-    <div className="flex h-screen bg-[#09090b] text-zinc-200 overflow-hidden select-none">
+    <div className="flex h-screen bg-background text-foreground overflow-hidden select-none">
       {/* ── LEFT: Product Panel ─────────────────────────────────── */}
-      <section className="w-[340px] flex-shrink-0 flex flex-col border-r border-zinc-800">
+      <section className="w-[340px] flex-shrink-0 flex flex-col border-r border-border">
         {/* Header */}
-        <div className="px-4 pt-4 pb-3 border-b border-zinc-800 bg-[#0d0d10]">
+        <div className="px-4 pt-4 pb-3 border-b border-border bg-card">
           <div className="flex items-center gap-2 mb-3">
             <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center shadow-lg shadow-amber-500/20 flex-shrink-0">
               <span className="text-zinc-950 text-xs font-black">A</span>
             </div>
             <span className="text-amber-400 font-bold tracking-widest text-sm">AMUTHAM POS</span>
-            <div className="ml-auto flex items-center gap-1.5 text-xs text-zinc-500 bg-zinc-900 px-2 py-1 rounded-full border border-zinc-800">
+            <div className="ml-auto flex items-center gap-1.5 text-xs text-muted-foreground bg-card px-2 py-1 rounded-full border border-border">
               <FileText className="w-3 h-3 text-amber-500" />
-              <span className="font-mono text-zinc-400">{billNumberRef.current}</span>
+              <span className="font-mono text-muted-foreground">{billNumberRef.current}</span>
             </div>
           </div>
 
           {/* Search */}
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <input
               type="text"
               placeholder="Search products…"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full bg-zinc-900 border border-zinc-800 rounded-xl pl-9 pr-3 py-2.5 text-sm text-zinc-200 placeholder-zinc-600 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/20 transition-all"
+              className="w-full bg-card border border-border rounded-xl pl-9 pr-3 py-2.5 text-sm text-foreground placeholder-muted-foreground/50 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/20 transition-all"
             />
           </div>
         </div>
 
         {/* Category Tabs */}
-        <div className="flex gap-1.5 px-3 py-2 overflow-x-auto scrollbar-hide border-b border-zinc-800 bg-[#0d0d10]">
+        <div className="flex gap-1.5 px-3 py-2 overflow-x-auto scrollbar-hide border-b border-border bg-card">
           {categories.map((cat) => (
             <button
               key={cat}
@@ -205,7 +205,7 @@ export default function Billing() {
               className={`flex-shrink-0 px-3 py-1 rounded-full text-xs font-medium transition-all ${
                 activeCategory === cat
                   ? 'bg-amber-500 text-zinc-950'
-                  : 'bg-zinc-900 text-zinc-400 hover:bg-zinc-800 hover:text-zinc-200 border border-zinc-800'
+                  : 'bg-card text-muted-foreground hover:bg-secondary hover:text-foreground border border-border'
               }`}
             >
               {cat}
@@ -216,12 +216,12 @@ export default function Billing() {
         {/* Product Grid */}
         <div className="flex-1 overflow-y-auto custom-scrollbar p-3 grid grid-cols-2 gap-2 content-start">
           {productsLoading && (
-            <div className="col-span-2 flex items-center justify-center py-16 text-zinc-600">
+            <div className="col-span-2 flex items-center justify-center py-16 text-muted-foreground/60">
               <Zap className="w-5 h-5 mr-2 animate-pulse" /> Loading…
             </div>
           )}
           {!productsLoading && filteredProducts.length === 0 && (
-            <div className="col-span-2 flex flex-col items-center justify-center py-16 text-zinc-600">
+            <div className="col-span-2 flex flex-col items-center justify-center py-16 text-muted-foreground/60">
               <Package className="w-8 h-8 mb-2" />
               <p className="text-sm">No products found</p>
             </div>
@@ -237,7 +237,7 @@ export default function Billing() {
                 className={`relative flex flex-col items-start p-3 rounded-xl border text-left transition-all active:scale-[0.97] ${
                   inBill
                     ? 'bg-amber-500/10 border-amber-500/50 shadow-[0_0_12px_rgba(245,165,36,0.1)]'
-                    : 'bg-zinc-900/60 border-zinc-800/80 hover:bg-zinc-800 hover:border-zinc-700'
+                    : 'bg-card border-border hover:bg-secondary hover:border-border'
                 } ${product.stock <= 0 ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'}`}
               >
                 {inBill && (
@@ -245,8 +245,8 @@ export default function Billing() {
                     {inBill.quantity}
                   </span>
                 )}
-                <span className="text-[11px] text-zinc-500 mb-1 truncate w-full">{product.category}</span>
-                <span className="text-sm font-semibold text-zinc-100 leading-snug mb-2 line-clamp-2 min-h-[2.5rem]">{product.name}</span>
+                <span className="text-[11px] text-muted-foreground mb-1 truncate w-full">{product.category}</span>
+                <span className="text-sm font-semibold text-foreground leading-snug mb-2 line-clamp-2 min-h-[2.5rem]">{product.name}</span>
                 <div className="flex items-end justify-between w-full mt-auto">
                   <span className="text-amber-400 font-bold text-base">₹{Number(product.sellingPrice).toLocaleString()}</span>
                   <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-medium ${badge.cls}`}>{badge.label}</span>
@@ -258,14 +258,14 @@ export default function Billing() {
       </section>
 
       {/* ── CENTER: Bill Items ───────────────────────────────────── */}
-      <section className="flex-1 flex flex-col border-r border-zinc-800 min-w-0">
+      <section className="flex-1 flex flex-col border-r border-border min-w-0">
         {/* Column Header */}
-        <div className="px-5 py-3.5 border-b border-zinc-800 bg-[#0d0d10] flex items-center justify-between">
-          <span className="font-semibold text-zinc-200 tracking-wide text-sm">Bill Items</span>
+        <div className="px-5 py-3.5 border-b border-border bg-card flex items-center justify-between">
+          <span className="font-semibold text-foreground tracking-wide text-sm">Bill Items</span>
           {billItems.length > 0 && (
             <button
               onClick={() => setBillItems([])}
-              className="flex items-center gap-1 text-xs text-zinc-500 hover:text-red-400 transition-colors"
+              className="flex items-center gap-1 text-xs text-muted-foreground hover:text-red-400 transition-colors"
               data-testid="button-clear-bill"
             >
               <X className="w-3.5 h-3.5" /> Clear all
@@ -276,8 +276,8 @@ export default function Billing() {
         {/* Items List */}
         <div className="flex-1 overflow-y-auto custom-scrollbar px-4 py-3 space-y-2">
           {billItems.length === 0 && (
-            <div className="flex flex-col items-center justify-center h-full text-zinc-700 py-20">
-              <div className="w-16 h-16 rounded-2xl border-2 border-dashed border-zinc-800 flex items-center justify-center mb-4">
+            <div className="flex flex-col items-center justify-center h-full text-muted-foreground/40 py-20">
+              <div className="w-16 h-16 rounded-2xl border-2 border-dashed border-border flex items-center justify-center mb-4">
                 <Plus className="w-7 h-7" />
               </div>
               <p className="text-sm font-medium">No items added yet</p>
@@ -287,16 +287,16 @@ export default function Billing() {
           {billItems.map((item, idx) => (
             <div
               key={item.productId}
-              className="bg-zinc-900/60 border border-zinc-800/80 rounded-xl p-3 group hover:border-zinc-700 transition-all"
+              className="bg-card border border-border rounded-xl p-3 group hover:border-border transition-all"
             >
               <div className="flex items-start justify-between mb-2">
                 <div className="min-w-0 pr-2">
-                  <p className="text-sm font-semibold text-zinc-100 truncate">{item.productName}</p>
-                  <p className="text-[11px] text-zinc-500 mt-0.5">{item.category} · GST {item.gstPercent}%</p>
+                  <p className="text-sm font-semibold text-foreground truncate">{item.productName}</p>
+                  <p className="text-[11px] text-muted-foreground mt-0.5">{item.category} · GST {item.gstPercent}%</p>
                 </div>
                 <button
                   onClick={() => removeItem(item.productId)}
-                  className="opacity-0 group-hover:opacity-100 text-zinc-600 hover:text-red-400 transition-all flex-shrink-0"
+                  className="opacity-0 group-hover:opacity-100 text-muted-foreground/60 hover:text-red-400 transition-all flex-shrink-0"
                   data-testid={`remove-item-${item.productId}`}
                 >
                   <Trash2 className="w-4 h-4" />
@@ -305,28 +305,28 @@ export default function Billing() {
 
               <div className="flex items-center gap-3">
                 {/* Qty Controls */}
-                <div className="flex items-center gap-1 bg-zinc-800 rounded-lg p-0.5">
+                <div className="flex items-center gap-1 bg-secondary rounded-lg p-0.5">
                   <button
                     onClick={() => updateQty(item.productId, item.quantity - 1)}
-                    className="w-7 h-7 flex items-center justify-center rounded-md hover:bg-zinc-700 text-zinc-400 hover:text-zinc-100 transition-all"
+                    className="w-7 h-7 flex items-center justify-center rounded-md hover:bg-secondary/70 text-muted-foreground hover:text-foreground transition-all"
                   >
                     <Minus className="w-3.5 h-3.5" />
                   </button>
-                  <span className="w-8 text-center text-sm font-bold text-zinc-100">{item.quantity}</span>
+                  <span className="w-8 text-center text-sm font-bold text-foreground">{item.quantity}</span>
                   <button
                     onClick={() => updateQty(item.productId, item.quantity + 1)}
-                    className="w-7 h-7 flex items-center justify-center rounded-md hover:bg-zinc-700 text-zinc-400 hover:text-zinc-100 transition-all"
+                    className="w-7 h-7 flex items-center justify-center rounded-md hover:bg-secondary/70 text-muted-foreground hover:text-foreground transition-all"
                   >
                     <Plus className="w-3.5 h-3.5" />
                   </button>
                 </div>
 
                 {/* Unit price */}
-                <span className="text-xs text-zinc-500">₹{item.unitPrice.toLocaleString()} × {item.quantity}</span>
+                <span className="text-xs text-muted-foreground">₹{item.unitPrice.toLocaleString()} × {item.quantity}</span>
 
                 {/* Discount */}
                 <div className="flex items-center gap-1 ml-auto">
-                  <span className="text-[11px] text-zinc-600">Disc ₹</span>
+                  <span className="text-[11px] text-muted-foreground/60">Disc ₹</span>
                   <input
                     type="number"
                     value={item.discount || ''}
@@ -334,7 +334,7 @@ export default function Billing() {
                     placeholder="0"
                     min={0}
                     max={item.unitPrice}
-                    className="w-14 bg-zinc-800 border border-zinc-700 rounded-lg px-2 py-1 text-xs text-zinc-200 text-right focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/20"
+                    className="w-14 bg-secondary border border-border rounded-lg px-2 py-1 text-xs text-foreground text-right focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/20"
                   />
                 </div>
 
@@ -349,16 +349,16 @@ export default function Billing() {
 
         {/* Bill Footer Totals */}
         {billItems.length > 0 && (
-          <div className="border-t border-zinc-800 px-5 py-4 bg-[#0d0d10] space-y-1.5">
-            <div className="flex justify-between text-sm text-zinc-400">
+          <div className="border-t border-border px-5 py-4 bg-card space-y-1.5">
+            <div className="flex justify-between text-sm text-muted-foreground">
               <span>Subtotal ({billItems.length} item{billItems.length !== 1 ? 's' : ''})</span>
               <span>₹{subtotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
             </div>
-            <div className="flex justify-between text-sm text-zinc-400">
+            <div className="flex justify-between text-sm text-muted-foreground">
               <span>GST</span>
               <span>₹{taxAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
             </div>
-            <div className="flex justify-between text-base font-bold text-amber-400 pt-1.5 border-t border-zinc-800">
+            <div className="flex justify-between text-base font-bold text-amber-400 pt-1.5 border-t border-border">
               <span>Grand Total</span>
               <span>₹{grandTotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
             </div>
@@ -367,23 +367,23 @@ export default function Billing() {
       </section>
 
       {/* ── RIGHT: Customer + Payment ────────────────────────────── */}
-      <section className="w-[300px] flex-shrink-0 flex flex-col bg-[#0d0d10]">
+      <section className="w-[300px] flex-shrink-0 flex flex-col bg-card">
         {/* Customer */}
-        <div className="p-4 border-b border-zinc-800">
-          <p className="text-xs font-semibold text-zinc-500 uppercase tracking-widest mb-3">Customer</p>
+        <div className="p-4 border-b border-border">
+          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest mb-3">Customer</p>
 
           {/* Customer Search */}
           <div className="relative mb-2">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-zinc-600" />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground/60" />
             <input
               type="text"
               placeholder="Search by name or phone…"
               value={customerSearch}
               onChange={(e) => { setCustomerSearch(e.target.value); setShowCustomerDropdown(e.target.value.trim().length > 0); }}
-              className="w-full bg-zinc-900 border border-zinc-800 rounded-xl pl-8 pr-3 py-2 text-sm text-zinc-200 placeholder-zinc-600 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/20 transition-all"
+              className="w-full bg-card border border-border rounded-xl pl-8 pr-3 py-2 text-sm text-foreground placeholder-muted-foreground/50 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/20 transition-all"
             />
             {showCustomerDropdown && (customersData?.customers ?? []).length > 0 && (
-              <div className="absolute z-50 top-full left-0 right-0 mt-1 bg-zinc-900 border border-zinc-700 rounded-xl shadow-2xl overflow-hidden">
+              <div className="absolute z-50 top-full left-0 right-0 mt-1 bg-card border border-border rounded-xl shadow-2xl overflow-hidden">
                 {(customersData?.customers ?? []).map((c) => (
                   <button
                     key={c.id}
@@ -394,14 +394,14 @@ export default function Billing() {
                       setCustomerSearch(c.name);
                       setShowCustomerDropdown(false);
                     }}
-                    className="w-full flex items-start gap-2.5 px-3 py-2.5 hover:bg-zinc-800 text-left transition-colors"
+                    className="w-full flex items-start gap-2.5 px-3 py-2.5 hover:bg-secondary text-left transition-colors"
                   >
                     <div className="w-7 h-7 rounded-full bg-amber-500/20 flex items-center justify-center flex-shrink-0 mt-0.5">
                       <User className="w-3.5 h-3.5 text-amber-400" />
                     </div>
                     <div>
-                      <p className="text-sm font-medium text-zinc-100">{c.name}</p>
-                      <p className="text-xs text-zinc-500">{c.phone}</p>
+                      <p className="text-sm font-medium text-foreground">{c.name}</p>
+                      <p className="text-xs text-muted-foreground">{c.phone}</p>
                     </div>
                   </button>
                 ))}
@@ -417,14 +417,14 @@ export default function Billing() {
                 placeholder="Customer name"
                 value={customerName === 'Walk-in Customer' ? '' : customerName}
                 onChange={(e) => setCustomerName(e.target.value || 'Walk-in Customer')}
-                className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-zinc-200 placeholder-zinc-600 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/20 transition-all"
+                className="w-full bg-card border border-border rounded-xl px-3 py-2 text-sm text-foreground placeholder-muted-foreground/50 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/20 transition-all"
               />
               <input
                 type="tel"
                 placeholder="Phone (optional)"
                 value={customerPhone}
                 onChange={(e) => setCustomerPhone(e.target.value)}
-                className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2 text-sm text-zinc-200 placeholder-zinc-600 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/20 transition-all"
+                className="w-full bg-card border border-border rounded-xl px-3 py-2 text-sm text-foreground placeholder-muted-foreground/50 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/20 transition-all"
               />
             </div>
           )}
@@ -436,12 +436,12 @@ export default function Billing() {
                 <User className="w-4 h-4 text-amber-400" />
               </div>
               <div className="min-w-0">
-                <p className="text-sm font-semibold text-zinc-100 truncate">{selectedCustomer.name}</p>
-                <p className="text-xs text-zinc-400">{selectedCustomer.phone}</p>
+                <p className="text-sm font-semibold text-foreground truncate">{selectedCustomer.name}</p>
+                <p className="text-xs text-muted-foreground">{selectedCustomer.phone}</p>
               </div>
               <button
                 onClick={() => { setSelectedCustomer(null); setCustomerName('Walk-in Customer'); setCustomerPhone(''); setCustomerSearch(''); }}
-                className="ml-auto text-zinc-600 hover:text-zinc-300 transition-colors"
+                className="ml-auto text-muted-foreground/60 hover:text-foreground/80 transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -450,27 +450,27 @@ export default function Billing() {
         </div>
 
         {/* Bill Summary */}
-        <div className="p-4 border-b border-zinc-800">
-          <p className="text-xs font-semibold text-zinc-500 uppercase tracking-widest mb-3">Bill Summary</p>
+        <div className="p-4 border-b border-border">
+          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest mb-3">Bill Summary</p>
           <div className="space-y-2 text-sm">
-            <div className="flex justify-between text-zinc-400">
+            <div className="flex justify-between text-muted-foreground">
               <span>Subtotal</span>
-              <span className="font-medium text-zinc-200">₹{subtotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+              <span className="font-medium text-foreground">₹{subtotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
             </div>
-            <div className="flex justify-between text-zinc-400">
+            <div className="flex justify-between text-muted-foreground">
               <span>GST</span>
-              <span className="font-medium text-zinc-200">₹{taxAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+              <span className="font-medium text-foreground">₹{taxAmount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
             </div>
-            <div className="flex justify-between text-base font-bold pt-2 border-t border-zinc-800">
-              <span className="text-zinc-200">Grand Total</span>
+            <div className="flex justify-between text-base font-bold pt-2 border-t border-border">
+              <span className="text-foreground">Grand Total</span>
               <span className="text-amber-400 text-lg">₹{grandTotal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
             </div>
           </div>
         </div>
 
         {/* Payment Mode */}
-        <div className="p-4 border-b border-zinc-800">
-          <p className="text-xs font-semibold text-zinc-500 uppercase tracking-widest mb-3">Payment Mode</p>
+        <div className="p-4 border-b border-border">
+          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-widest mb-3">Payment Mode</p>
           <div className="grid grid-cols-3 gap-1.5">
             {paymentModes.map((mode) => (
               <button
@@ -480,7 +480,7 @@ export default function Billing() {
                 className={`flex flex-col items-center gap-1.5 py-2.5 px-1 rounded-xl border text-xs font-medium transition-all ${
                   paymentMode === mode.id
                     ? 'bg-amber-500/10 border-amber-500 text-amber-400 shadow-[0_0_12px_rgba(245,165,36,0.1)]'
-                    : 'bg-zinc-900/60 border-zinc-800 text-zinc-500 hover:bg-zinc-800 hover:text-zinc-300 hover:border-zinc-700'
+                    : 'bg-card border-border text-muted-foreground hover:bg-secondary hover:text-foreground/80 hover:border-border'
                 }`}
               >
                 {mode.icon}
@@ -493,9 +493,9 @@ export default function Billing() {
         {/* Action Buttons */}
         <div className="p-4 space-y-2 mt-auto">
           {billItems.length > 0 && (
-            <div className="flex items-center gap-2 bg-zinc-900/60 border border-zinc-800 rounded-xl px-3 py-2 mb-2">
+            <div className="flex items-center gap-2 bg-card border border-border rounded-xl px-3 py-2 mb-2">
               <AlertCircle className="w-4 h-4 text-amber-500 flex-shrink-0" />
-              <span className="text-xs text-zinc-400">
+              <span className="text-xs text-muted-foreground">
                 <span className="text-amber-400 font-semibold">{billItems.length}</span> item{billItems.length !== 1 ? 's' : ''} ·{' '}
                 <span className="text-amber-400 font-semibold">₹{grandTotal.toLocaleString('en-IN', { minimumFractionDigits: 0 })}</span> due
               </span>
@@ -508,7 +508,7 @@ export default function Billing() {
             data-testid="button-save-bill"
             className={`w-full flex items-center justify-center gap-2 py-3.5 rounded-xl font-bold text-base transition-all ${
               billItems.length === 0
-                ? 'bg-zinc-800 text-zinc-600 cursor-not-allowed'
+                ? 'bg-secondary text-muted-foreground/60 cursor-not-allowed'
                 : 'bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-zinc-950 shadow-[0_0_20px_rgba(245,165,36,0.3)] hover:shadow-[0_0_30px_rgba(245,165,36,0.4)] active:scale-[0.98]'
             }`}
           >
@@ -519,7 +519,7 @@ export default function Billing() {
           <button
             onClick={() => setBillItems([])}
             data-testid="button-clear-bill"
-            className="w-full py-2.5 rounded-xl border border-zinc-800 text-zinc-500 hover:text-zinc-300 hover:border-zinc-700 hover:bg-zinc-900 text-sm font-medium transition-all"
+            className="w-full py-2.5 rounded-xl border border-border text-muted-foreground hover:text-foreground/80 hover:border-border hover:bg-card text-sm font-medium transition-all"
           >
             Clear Bill
           </button>
@@ -529,8 +529,8 @@ export default function Billing() {
       <style>{`
         .custom-scrollbar::-webkit-scrollbar { width: 4px; }
         .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
-        .custom-scrollbar::-webkit-scrollbar-thumb { background: #27272a; border-radius: 10px; }
-        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
         .scrollbar-hide::-webkit-scrollbar { display: none; }
         .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
       `}</style>

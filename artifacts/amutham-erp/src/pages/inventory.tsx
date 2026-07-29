@@ -57,30 +57,30 @@ function AdjustModal({
     <>
       <div className="fixed inset-0 bg-black/70 z-40 backdrop-blur-sm" onClick={onClose} />
       <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-        <div className="w-full max-w-sm bg-[#0d0d10] border border-zinc-800 rounded-2xl shadow-2xl">
+        <div className="w-full max-w-sm bg-card border border-border rounded-2xl shadow-2xl">
           {/* Header */}
-          <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-800">
+          <div className="flex items-center justify-between px-5 py-4 border-b border-border">
             <div className="flex items-center gap-3">
               <div className="w-8 h-8 rounded-xl bg-amber-500/10 flex items-center justify-center">
                 <RefreshCw className="w-4 h-4 text-amber-400" />
               </div>
               <div>
-                <h2 className="font-bold text-zinc-100 text-sm">Adjust Stock</h2>
-                <p className="text-xs text-zinc-500 truncate max-w-40">{item.productName}</p>
+                <h2 className="font-bold text-foreground text-sm">Adjust Stock</h2>
+                <p className="text-xs text-muted-foreground truncate max-w-40">{item.productName}</p>
               </div>
             </div>
-            <button onClick={onClose} className="w-7 h-7 rounded-lg bg-zinc-800 hover:bg-zinc-700 flex items-center justify-center transition-colors">
-              <X className="w-4 h-4 text-zinc-400" />
+            <button onClick={onClose} className="w-7 h-7 rounded-lg bg-secondary hover:bg-secondary/70 flex items-center justify-center transition-colors">
+              <X className="w-4 h-4 text-muted-foreground" />
             </button>
           </div>
 
           <div className="px-5 py-5 space-y-5">
             {/* Current → New stock display */}
-            <div className="flex items-center justify-between bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-3">
+            <div className="flex items-center justify-between bg-card border border-border rounded-xl px-4 py-3">
               <div className="text-center">
-                <p className="text-xs text-zinc-500 mb-0.5">Current</p>
-                <p className="text-2xl font-bold text-zinc-300">{item.stock}</p>
-                <p className="text-xs text-zinc-600">{item.unit}</p>
+                <p className="text-xs text-muted-foreground mb-0.5">Current</p>
+                <p className="text-2xl font-bold text-foreground/80">{item.stock}</p>
+                <p className="text-xs text-muted-foreground/60">{item.unit}</p>
               </div>
               <div className="flex flex-col items-center">
                 {qty !== 0 ? (
@@ -93,21 +93,21 @@ function AdjustModal({
                     </span>
                   </>
                 ) : (
-                  <RefreshCw className="w-5 h-5 text-zinc-700" />
+                  <RefreshCw className="w-5 h-5 text-muted-foreground/40" />
                 )}
               </div>
               <div className="text-center">
-                <p className="text-xs text-zinc-500 mb-0.5">New</p>
-                <p className={`text-2xl font-bold ${newStock < 0 ? 'text-red-400' : newStock === item.stock ? 'text-zinc-300' : isAdd ? 'text-emerald-400' : 'text-amber-400'}`}>
+                <p className="text-xs text-muted-foreground mb-0.5">New</p>
+                <p className={`text-2xl font-bold ${newStock < 0 ? 'text-red-400' : newStock === item.stock ? 'text-foreground/80' : isAdd ? 'text-emerald-400' : 'text-amber-400'}`}>
                   {Math.max(newStock, 0)}
                 </p>
-                <p className="text-xs text-zinc-600">{item.unit}</p>
+                <p className="text-xs text-muted-foreground/60">{item.unit}</p>
               </div>
             </div>
 
             {/* Qty stepper */}
             <div className="space-y-2">
-              <label className="text-xs font-medium text-zinc-400 uppercase tracking-wider">Adjustment</label>
+              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Adjustment</label>
               <div className="flex items-center gap-3">
                 <button
                   type="button"
@@ -120,7 +120,7 @@ function AdjustModal({
                   type="number"
                   value={qty}
                   onChange={e => setQty(Number(e.target.value))}
-                  className="flex-1 bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2.5 text-center text-lg font-bold text-zinc-100 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/20 transition-all"
+                  className="flex-1 bg-card border border-border rounded-xl px-3 py-2.5 text-center text-lg font-bold text-foreground focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/20 transition-all"
                 />
                 <button
                   type="button"
@@ -134,7 +134,7 @@ function AdjustModal({
               <div className="flex gap-2 flex-wrap">
                 {[5, 10, 25, 50, 100].map(n => (
                   <button key={n} type="button" onClick={() => setQty(n)}
-                    className="text-xs px-2.5 py-1 rounded-lg bg-zinc-800 text-zinc-400 hover:bg-zinc-700 hover:text-zinc-200 border border-zinc-700 transition-colors">
+                    className="text-xs px-2.5 py-1 rounded-lg bg-secondary text-muted-foreground hover:bg-secondary/70 hover:text-foreground border border-border transition-colors">
                     +{n}
                   </button>
                 ))}
@@ -143,11 +143,11 @@ function AdjustModal({
 
             {/* Reason */}
             <div className="space-y-2">
-              <label className="text-xs font-medium text-zinc-400 uppercase tracking-wider">Reason</label>
+              <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Reason</label>
               <div className="flex flex-wrap gap-2 mb-2">
                 {QUICK_REASONS.map(r => (
                   <button key={r} type="button" onClick={() => setReason(r)}
-                    className={`text-xs px-2.5 py-1 rounded-lg border transition-all ${reason === r ? 'bg-amber-500 border-amber-500 text-black font-medium' : 'bg-zinc-800 border-zinc-700 text-zinc-400 hover:border-zinc-600'}`}>
+                    className={`text-xs px-2.5 py-1 rounded-lg border transition-all ${reason === r ? 'bg-amber-500 border-amber-500 text-black font-medium' : 'bg-secondary border-border text-muted-foreground hover:border-border'}`}>
                     {r}
                   </button>
                 ))}
@@ -156,14 +156,14 @@ function AdjustModal({
                 value={reason}
                 onChange={e => setReason(e.target.value)}
                 placeholder="or type your reason…"
-                className="w-full bg-zinc-900 border border-zinc-800 rounded-xl px-3 py-2.5 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/20 transition-all"
+                className="w-full bg-card border border-border rounded-xl px-3 py-2.5 text-sm text-foreground placeholder-muted-foreground/50 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/20 transition-all"
               />
             </div>
 
             {/* Actions */}
             <div className="flex gap-3 pt-1">
               <button type="button" onClick={onClose}
-                className="flex-1 py-2.5 rounded-xl border border-zinc-700 text-zinc-400 hover:text-zinc-200 hover:border-zinc-600 text-sm font-medium transition-colors">
+                className="flex-1 py-2.5 rounded-xl border border-border text-muted-foreground hover:text-foreground hover:border-border text-sm font-medium transition-colors">
                 Cancel
               </button>
               <button
@@ -191,29 +191,29 @@ function InventoryRow({ item, onAdjust }: { item: any; onAdjust: (item: AdjustIt
 
   return (
     <div
-      className="flex items-center gap-4 px-5 py-4 bg-zinc-900 border border-zinc-800 rounded-2xl hover:border-zinc-700 transition-all"
+      className="flex items-center gap-4 px-5 py-4 bg-card border border-border rounded-2xl hover:border-border transition-all"
       data-testid={`inventory-row-${item.id}`}
     >
       {/* Icon */}
-      <div className="w-10 h-10 rounded-xl bg-zinc-800 flex items-center justify-center flex-shrink-0">
-        <Package className="w-5 h-5 text-zinc-500" />
+      <div className="w-10 h-10 rounded-xl bg-secondary flex items-center justify-center flex-shrink-0">
+        <Package className="w-5 h-5 text-muted-foreground" />
       </div>
 
       {/* Name + category */}
       <div className="flex-1 min-w-0">
-        <p className="font-semibold text-zinc-100 text-sm truncate">{item.productName}</p>
-        <p className="text-xs text-zinc-600 mt-0.5">{item.category}</p>
+        <p className="font-semibold text-foreground text-sm truncate">{item.productName}</p>
+        <p className="text-xs text-muted-foreground/60 mt-0.5">{item.category}</p>
       </div>
 
       {/* Stock bar */}
       <div className="w-36 flex-shrink-0">
         <div className="flex items-center justify-between mb-1">
-          <span className={`text-xs font-bold ${item.stock <= item.minStock ? 'text-amber-400' : 'text-zinc-200'}`}>
-            {item.stock} <span className="font-normal text-zinc-600">{item.unit}</span>
+          <span className={`text-xs font-bold ${item.stock <= item.minStock ? 'text-amber-400' : 'text-foreground'}`}>
+            {item.stock} <span className="font-normal text-muted-foreground/60">{item.unit}</span>
           </span>
-          <span className="text-xs text-zinc-600">min {item.minStock}</span>
+          <span className="text-xs text-muted-foreground/60">min {item.minStock}</span>
         </div>
-        <div className="h-1.5 bg-zinc-800 rounded-full overflow-hidden">
+        <div className="h-1.5 bg-secondary rounded-full overflow-hidden">
           <div className={`h-full rounded-full transition-all ${sc.bar}`} style={{ width: `${pct}%` }} />
         </div>
       </div>
@@ -227,8 +227,8 @@ function InventoryRow({ item, onAdjust }: { item: any; onAdjust: (item: AdjustIt
 
       {/* Value */}
       <div className="w-24 text-right flex-shrink-0">
-        <p className="text-sm font-bold text-zinc-200">₹{fmtCurrency(item.stockValue)}</p>
-        <p className="text-xs text-zinc-600 flex items-center justify-end gap-1 mt-0.5">
+        <p className="text-sm font-bold text-foreground">₹{fmtCurrency(item.stockValue)}</p>
+        <p className="text-xs text-muted-foreground/60 flex items-center justify-end gap-1 mt-0.5">
           <Clock className="w-2.5 h-2.5" />{fmtDate(item.lastUpdated)}
         </p>
       </div>
@@ -236,7 +236,7 @@ function InventoryRow({ item, onAdjust }: { item: any; onAdjust: (item: AdjustIt
       {/* Adjust button */}
       <button
         onClick={() => onAdjust({ productId: item.productId, productName: item.productName, stock: item.stock, unit: item.unit })}
-        className="flex-shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl bg-zinc-800 hover:bg-amber-500/15 hover:border-amber-500/30 hover:text-amber-400 border border-zinc-700 text-zinc-400 text-xs font-medium transition-all"
+        className="flex-shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl bg-secondary hover:bg-amber-500/15 hover:border-amber-500/30 hover:text-amber-400 border border-border text-muted-foreground text-xs font-medium transition-all"
         data-testid={`button-adjust-${item.id}`}
       >
         <RefreshCw className="w-3.5 h-3.5" /> Adjust
@@ -279,24 +279,24 @@ export default function Inventory() {
   const allCategories = Array.from(new Set(items.map((i: any) => i.category as string)));
 
   return (
-    <div className="min-h-screen bg-[#09090b] text-zinc-200 p-6 space-y-6">
+    <div className="min-h-screen bg-background text-foreground p-6 space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-3xl font-bold text-zinc-100 tracking-tight">Inventory</h1>
-        <p className="text-zinc-500 text-sm mt-1">Real-time stock levels · click Adjust on any row to update</p>
+        <h1 className="text-3xl font-bold text-foreground tracking-tight">Inventory</h1>
+        <p className="text-muted-foreground text-sm mt-1">Real-time stock levels · click Adjust on any row to update</p>
       </div>
 
       {/* Stats cards */}
       {statsLoading ? (
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
-          {[...Array(6)].map((_, i) => <div key={i} className="h-24 bg-zinc-900 rounded-2xl animate-pulse" />)}
+          {[...Array(6)].map((_, i) => <div key={i} className="h-24 bg-card rounded-2xl animate-pulse" />)}
         </div>
       ) : (
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
           {[
             {
               label: 'Total Products', val: stats?.totalProducts ?? 0,
-              icon: Layers, cls: 'text-zinc-100', bg: 'bg-zinc-700/60', border: 'border-zinc-700',
+              icon: Layers, cls: 'text-foreground', bg: 'bg-zinc-700/60', border: 'border-border',
               sub: 'in catalog',
             },
             {
@@ -321,18 +321,18 @@ export default function Inventory() {
             },
             {
               label: 'Dead Stock', val: stats?.deadStockCount ?? 0,
-              icon: Package, cls: 'text-zinc-500', bg: 'bg-zinc-800', border: 'border-zinc-700',
+              icon: Package, cls: 'text-muted-foreground', bg: 'bg-secondary', border: 'border-border',
               sub: 'not moving',
             },
           ].map(s => (
-            <div key={s.label} className={`bg-zinc-900 border ${s.border} rounded-2xl px-5 py-4 flex items-center gap-4`}>
+            <div key={s.label} className={`bg-card border ${s.border} rounded-2xl px-5 py-4 flex items-center gap-4`}>
               <div className={`w-11 h-11 rounded-2xl ${s.bg} flex items-center justify-center flex-shrink-0`}>
                 <s.icon className={`w-5 h-5 ${s.cls}`} />
               </div>
               <div>
-                <p className="text-xs text-zinc-500">{s.label}</p>
+                <p className="text-xs text-muted-foreground">{s.label}</p>
                 <p className={`text-2xl font-bold leading-tight ${s.cls}`}>{s.val}</p>
-                <p className="text-xs text-zinc-600">{s.sub}</p>
+                <p className="text-xs text-muted-foreground/60">{s.sub}</p>
               </div>
             </div>
           ))}
@@ -342,12 +342,12 @@ export default function Inventory() {
       {/* Filters */}
       <div className="flex gap-3 items-center flex-wrap">
         <div className="relative flex-1 min-w-52 max-w-sm">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-600" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground/60" />
           <input
             placeholder="Search inventory…"
             value={search}
             onChange={e => setSearch(e.target.value)}
-            className="w-full bg-zinc-900 border border-zinc-800 rounded-xl pl-9 pr-3 py-2.5 text-sm text-zinc-200 placeholder-zinc-600 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/20 transition-all"
+            className="w-full bg-card border border-border rounded-xl pl-9 pr-3 py-2.5 text-sm text-foreground placeholder-muted-foreground/50 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/20 transition-all"
             data-testid="input-search-inventory"
           />
         </div>
@@ -360,7 +360,7 @@ export default function Inventory() {
               className={`text-xs font-medium px-3 py-1.5 rounded-full border transition-all ${
                 categoryFilter === cat
                   ? 'bg-amber-500 border-amber-500 text-black'
-                  : 'bg-zinc-900 border-zinc-800 text-zinc-400 hover:border-zinc-600'
+                  : 'bg-card border-border text-muted-foreground hover:border-border'
               }`}
             >
               {cat || 'All'}
@@ -372,19 +372,19 @@ export default function Inventory() {
       {/* Table */}
       {isLoading ? (
         <div className="space-y-3">
-          {[...Array(5)].map((_, i) => <div key={i} className="h-20 bg-zinc-900 rounded-2xl animate-pulse" />)}
+          {[...Array(5)].map((_, i) => <div key={i} className="h-20 bg-card rounded-2xl animate-pulse" />)}
         </div>
       ) : items.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20">
-          <div className="w-16 h-16 rounded-2xl bg-zinc-800 flex items-center justify-center mb-4">
-            <Package className="w-7 h-7 text-zinc-600" />
+          <div className="w-16 h-16 rounded-2xl bg-secondary flex items-center justify-center mb-4">
+            <Package className="w-7 h-7 text-muted-foreground/60" />
           </div>
-          <p className="text-zinc-400 font-medium">No inventory items found</p>
+          <p className="text-muted-foreground font-medium">No inventory items found</p>
         </div>
       ) : (
         <div className="space-y-2">
           {/* Column header */}
-          <div className="flex items-center gap-4 px-5 py-2 text-xs font-semibold text-zinc-600 uppercase tracking-wider">
+          <div className="flex items-center gap-4 px-5 py-2 text-xs font-semibold text-muted-foreground/60 uppercase tracking-wider">
             <div className="w-10 flex-shrink-0" />
             <div className="flex-1">Product</div>
             <div className="w-36 flex-shrink-0">Stock Level</div>
