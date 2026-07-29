@@ -377,7 +377,7 @@ export default function Billing() {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-zinc-600" />
             <input
               type="text"
-              placeholder="Search customer…"
+              placeholder="Search by name or phone…"
               value={customerSearch}
               onChange={(e) => { setCustomerSearch(e.target.value); setShowCustomerDropdown(true); }}
               onFocus={() => setShowCustomerDropdown(true)}

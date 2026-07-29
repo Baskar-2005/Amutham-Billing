@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { db, customersTable, billsTable } from "@workspace/db";
-import { eq, like, and, SQL, sql, desc } from "drizzle-orm";
+import { eq, like, and, or, SQL, sql, desc } from "drizzle-orm";
 import { CreateCustomerBody, UpdateCustomerBody } from "@workspace/api-zod";
 
 const router = Router();
@@ -24,7 +24,7 @@ function toCustomer(c: typeof customersTable.$inferSelect, totalPurchases = 0, t
 router.get("/customers", async (req, res): Promise<void> => {
   const { search, page = "1", limit = "20" } = req.query as Record<string, string>;
   const conditions: SQL[] = [];
-  if (search) conditions.push(like(customersTable.name, `%${search}%`));
+  if (search) conditions.push(or(like(customersTable.name, `%${search}%`), like(customersTable.phone, `%${search}%`))!);
   const pageNum = Math.max(1, parseInt(page, 10));
   const limitNum = Math.min(100, parseInt(limit, 10));
   const offset = (pageNum - 1) * limitNum;
