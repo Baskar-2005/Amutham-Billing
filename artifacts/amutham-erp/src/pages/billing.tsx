@@ -379,8 +379,7 @@ export default function Billing() {
               type="text"
               placeholder="Search by name or phone…"
               value={customerSearch}
-              onChange={(e) => { setCustomerSearch(e.target.value); setShowCustomerDropdown(true); }}
-              onFocus={() => setShowCustomerDropdown(true)}
+              onChange={(e) => { setCustomerSearch(e.target.value); setShowCustomerDropdown(e.target.value.trim().length > 0); }}
               className="w-full bg-zinc-900 border border-zinc-800 rounded-xl pl-8 pr-3 py-2 text-sm text-zinc-200 placeholder-zinc-600 focus:outline-none focus:border-amber-500/50 focus:ring-1 focus:ring-amber-500/20 transition-all"
             />
             {showCustomerDropdown && (customersData?.customers ?? []).length > 0 && (
