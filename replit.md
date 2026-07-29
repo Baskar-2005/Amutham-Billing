@@ -1,15 +1,16 @@
-# [Project name]
+# Amutham Crackers ERP
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+A full-stack Business Management System for a crackers (fireworks) retail & wholesale business — billing/POS, inventory, customers, suppliers, GST reports, and employee management.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
+- `pnpm --filter @workspace/api-server run dev` — run the API server
+- `pnpm --filter @workspace/amutham-erp run dev` — run the frontend (Vite)
 - `pnpm run typecheck` — full typecheck across all packages
 - `pnpm run build` — typecheck + build all packages
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
+- Required secret: `SUPABASE_DATABASE_URL` — full Supabase PostgreSQL connection string (set as Replit Secret)
 
 ## Stack
 
