@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { db, purchasesTable, suppliersTable, productsTable } from "@workspace/db";
-import { eq, like, and, SQL, sql, desc } from "drizzle-orm";
+import { eq, like, and, SQL, sql, desc, inArray } from "drizzle-orm";
 import { CreatePurchaseBody, UpdatePurchaseBody } from "@workspace/api-zod";
 
 const router = Router();
@@ -41,8 +41,10 @@ router.post("/purchases", async (req, res): Promise<void> => {
   const purchaseNumber = `PO-${Date.now()}-${++counter}`;
   let subtotal = 0; let taxAmount = 0;
   const productIds = d.items.map(i => i.productId);
-  const productRows = await db.select({ id: productsTable.id, name: productsTable.name })
-    .from(productsTable).where(sql`${productsTable.id} = ANY(${productIds})`);
+  const productRows = productIds.length > 0
+    ? await db.select({ id: productsTable.id, name: productsTable.name })
+        .from(productsTable).where(inArray(productsTable.id, productIds))
+    : [];
   const nameMap = new Map(productRows.map(p => [p.id, p.name]));
   const items = d.items.map(item => {
     const amount = item.quantity * item.unitCost;
