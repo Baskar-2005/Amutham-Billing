@@ -5,8 +5,9 @@ import {
   Search, FileText, TrendingUp, AlertCircle, ChevronDown, ChevronUp,
   Banknote, Smartphone, CreditCard, SplitSquareHorizontal, Clock,
   CheckCircle2, XCircle, PauseCircle, User, Calendar, Hash,
-  ShoppingBag, Receipt,
+  ShoppingBag, Receipt, Printer, Download,
 } from 'lucide-react';
+import { generateBillPdf } from '@/lib/generateBillPdf';
 
 // ── helpers ─────────────────────────────────────────────────────────────────
 
@@ -78,6 +79,21 @@ function BillDetailRow({ bill }: { bill: any }) {
   const items: any[] = bill.items ?? [];
   return (
     <div className="border-t border-zinc-800 bg-zinc-950/60 px-4 pb-4 pt-3">
+      {/* PDF Actions */}
+      <div className="flex gap-2 mb-3 justify-end">
+        <button
+          onClick={(e) => { e.stopPropagation(); generateBillPdf(bill, 'print'); }}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 hover:border-amber-500/40 text-zinc-300 hover:text-amber-400 text-xs font-semibold transition-all"
+        >
+          <Printer className="w-3.5 h-3.5" /> Print Bill
+        </button>
+        <button
+          onClick={(e) => { e.stopPropagation(); generateBillPdf(bill, 'download'); }}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 hover:border-amber-500/60 text-amber-400 text-xs font-semibold transition-all"
+        >
+          <Download className="w-3.5 h-3.5" /> Download PDF
+        </button>
+      </div>
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
 
         {/* Items Table */}
