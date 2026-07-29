@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { db, billsTable, productsTable, customersTable } from "@workspace/db";
-import { eq, like, and, SQL, sql, desc, gte, lte, or } from "drizzle-orm";
+import { eq, like, and, SQL, sql, desc, gte, lte, or, inArray } from "drizzle-orm";
 import { CreateBillBody, UpdateBillBody } from "@workspace/api-zod";
 
 const router = Router();
@@ -63,7 +63,7 @@ router.post("/bills", async (req, res): Promise<void> => {
   const productIds = d.items.map(i => i.productId);
   const productRows = await db.select({ id: productsTable.id, name: productsTable.name })
     .from(productsTable)
-    .where(sql`${productsTable.id} = ANY(${productIds})`);
+    .where(inArray(productsTable.id, productIds));
   const productNameMap = new Map(productRows.map(p => [p.id, p.name]));
 
   const items = d.items.map(item => {
