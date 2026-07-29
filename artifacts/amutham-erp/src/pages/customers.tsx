@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import {
   useGetCustomers,
   useCreateCustomer,
@@ -17,16 +17,35 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
-import { Card } from '@/components/ui/card';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import {
   Search, Plus, Edit, Trash2, Phone, Mail, MapPin,
   X, ShoppingBag, Calendar, CreditCard, Hash,
   CheckCircle2, Clock, XCircle, PauseCircle,
   Banknote, Smartphone, Receipt, ChevronDown, ChevronUp,
-  TrendingUp, Package,
+  TrendingUp, Package, Star, Copy, FileText,
+  Users, AlertCircle, Coins, ArrowUpDown,
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useQueryClient } from '@tanstack/react-query';
+import { useLocation } from 'wouter';
+import { cn } from '@/lib/utils';
 import type { Customer, CustomerInput } from '@workspace/api-client-react';
 
 // ── helpers ────────────────────────────────────────────────────────────────
@@ -34,35 +53,57 @@ import type { Customer, CustomerInput } from '@workspace/api-client-react';
 function fmt(n: number) {
   return n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
-
+function fmtShort(n: number) {
+  if (n >= 100000) return `₹${(n / 100000).toFixed(1)}L`;
+  if (n >= 1000) return `₹${(n / 1000).toFixed(1)}K`;
+  return `₹${n.toLocaleString('en-IN')}`;
+}
 function fmtDate(iso: string) {
-  return new Date(iso).toLocaleDateString('en-IN', {
-    day: '2-digit', month: 'short', year: 'numeric',
-  });
+  return new Date(iso).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
 }
-
 function fmtTime(iso: string) {
-  return new Date(iso).toLocaleTimeString('en-IN', {
-    hour: '2-digit', minute: '2-digit', hour12: true,
-  });
+  return new Date(iso).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
 }
 
-const statusCfg: Record<string, { icon: React.ReactNode; label: string; cls: string }> = {
-  paid:      { icon: <CheckCircle2 className="w-3.5 h-3.5" />, label: 'Paid',      cls: 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' },
-  pending:   { icon: <Clock className="w-3.5 h-3.5" />,        label: 'Pending',   cls: 'bg-amber-500/15 text-amber-400 border border-amber-500/30' },
-  cancelled: { icon: <XCircle className="w-3.5 h-3.5" />,      label: 'Cancelled', cls: 'bg-red-500/15 text-red-400 border border-red-500/30' },
-  hold:      { icon: <PauseCircle className="w-3.5 h-3.5" />,  label: 'Hold',      cls: 'bg-zinc-500/15 text-zinc-400 border border-zinc-800' },
+const AVATAR_COLORS = [
+  'bg-blue-500', 'bg-violet-500', 'bg-emerald-500', 'bg-amber-500',
+  'bg-rose-500', 'bg-cyan-500', 'bg-indigo-500', 'bg-orange-500',
+];
+function avatarColor(name: string) {
+  return AVATAR_COLORS[name.charCodeAt(0) % AVATAR_COLORS.length];
+}
+function initials(name: string) {
+  return name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
+}
+
+type LoyaltyTier = { label: string; color: string; bg: string; min: number };
+const TIERS: LoyaltyTier[] = [
+  { label: 'Gold',   color: 'text-amber-700',  bg: 'bg-amber-50 border-amber-200',   min: 1000 },
+  { label: 'Silver', color: 'text-slate-600',   bg: 'bg-slate-50 border-slate-200',   min: 500  },
+  { label: 'Bronze', color: 'text-orange-700',  bg: 'bg-orange-50 border-orange-200', min: 100  },
+  { label: 'Member', color: 'text-gray-500',    bg: 'bg-gray-50 border-gray-200',     min: 0    },
+];
+function loyaltyTier(pts: number): LoyaltyTier {
+  return TIERS.find(t => pts >= t.min)!;
+}
+
+const STATUS_CFG: Record<string, { icon: React.ReactNode; label: string; cls: string }> = {
+  paid:      { icon: <CheckCircle2 className="w-3 h-3" />, label: 'Paid',      cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
+  pending:   { icon: <Clock className="w-3 h-3" />,        label: 'Pending',   cls: 'bg-amber-50 text-amber-700 border-amber-200' },
+  cancelled: { icon: <XCircle className="w-3 h-3" />,      label: 'Cancelled', cls: 'bg-red-50 text-red-700 border-red-200' },
+  hold:      { icon: <PauseCircle className="w-3 h-3" />,  label: 'Hold',      cls: 'bg-gray-50 text-gray-600 border-gray-200' },
+};
+const PAYMENT_LABEL: Record<string, { icon: React.ReactNode; label: string }> = {
+  cash:   { icon: <Banknote className="w-3 h-3" />,   label: 'Cash' },
+  upi:    { icon: <Smartphone className="w-3 h-3" />, label: 'UPI' },
+  card:   { icon: <CreditCard className="w-3 h-3" />, label: 'Card' },
+  credit: { icon: <Receipt className="w-3 h-3" />,    label: 'Credit' },
+  split:  { icon: <CreditCard className="w-3 h-3" />, label: 'Split' },
 };
 
-const paymentLabel: Record<string, { icon: React.ReactNode; label: string }> = {
-  cash:   { icon: <Banknote className="w-3.5 h-3.5" />,   label: 'Cash' },
-  upi:    { icon: <Smartphone className="w-3.5 h-3.5" />, label: 'UPI' },
-  card:   { icon: <CreditCard className="w-3.5 h-3.5" />, label: 'Card' },
-  credit: { icon: <Receipt className="w-3.5 h-3.5" />,    label: 'Credit' },
-  split:  { icon: <CreditCard className="w-3.5 h-3.5" />, label: 'Split' },
-};
+type SortKey = 'name' | 'purchases' | 'outstanding' | 'loyalty';
 
-// ── Purchase History Panel ─────────────────────────────────────────────────
+// ── Bill types ─────────────────────────────────────────────────────────────
 
 interface Bill {
   id: number;
@@ -78,93 +119,85 @@ interface Bill {
   createdAt: string;
 }
 
+// ── Bill Row ───────────────────────────────────────────────────────────────
+
 function BillRow({ bill }: { bill: Bill }) {
   const [open, setOpen] = useState(false);
-  const sc = statusCfg[bill.status] ?? statusCfg.hold!;
-  const pm = paymentLabel[bill.paymentMode] ?? { icon: <CreditCard className="w-3.5 h-3.5" />, label: bill.paymentMode };
+  const sc = STATUS_CFG[bill.status] ?? STATUS_CFG.hold!;
+  const pm = PAYMENT_LABEL[bill.paymentMode] ?? { icon: <CreditCard className="w-3 h-3" />, label: bill.paymentMode };
 
   return (
-    <div className="border border-zinc-800 rounded-xl overflow-hidden">
-      {/* Row header */}
+    <div className="border border-border rounded-xl overflow-hidden">
       <button
         onClick={() => setOpen(o => !o)}
-        className="w-full flex items-center gap-3 px-4 py-3 hover:bg-zinc-800/50 transition-colors text-left"
+        className="w-full flex items-center gap-3 px-4 py-3 hover:bg-muted/40 transition-colors text-left cursor-pointer"
       >
-        <div className="w-8 h-8 rounded-lg bg-amber-500/10 flex items-center justify-center flex-shrink-0">
-          <ShoppingBag className="w-4 h-4 text-amber-400" />
+        <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+          <ShoppingBag className="w-4 h-4 text-primary" />
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-mono font-medium text-zinc-100 truncate">{bill.billNumber}</p>
-          <p className="text-xs text-zinc-500 flex items-center gap-1.5 mt-0.5">
+          <p className="text-sm font-mono font-semibold text-foreground truncate">{bill.billNumber}</p>
+          <p className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
             <Calendar className="w-3 h-3" />
             {fmtDate(bill.createdAt)} · {fmtTime(bill.createdAt)}
           </p>
         </div>
-        <div className="flex items-center gap-2 flex-shrink-0">
-          <span className={`inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full font-medium ${sc.cls}`}>
-            {sc.icon}{sc.label}
+        <div className="flex items-center gap-2 shrink-0">
+          <span className={cn('inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full font-medium border', sc.cls)}>
+            {sc.icon} {sc.label}
           </span>
-          <span className={`inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-400`}>
-            {pm.icon}{pm.label}
+          <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-muted text-muted-foreground border border-border">
+            {pm.icon} {pm.label}
           </span>
-          <span className="text-sm font-bold text-zinc-100 w-20 text-right">₹{fmt(bill.grandTotal)}</span>
-          {open ? <ChevronUp className="w-4 h-4 text-zinc-500" /> : <ChevronDown className="w-4 h-4 text-zinc-500" />}
+          <span className="text-sm font-bold w-20 text-right text-foreground">₹{fmt(bill.grandTotal)}</span>
+          {open ? <ChevronUp className="w-3.5 h-3.5 text-muted-foreground" /> : <ChevronDown className="w-3.5 h-3.5 text-muted-foreground" />}
         </div>
       </button>
 
-      {/* Expanded details */}
       {open && (
-        <div className="border-t border-zinc-800 bg-zinc-900/50 px-4 py-3 space-y-3">
-          {/* Items */}
+        <div className="border-t border-border bg-muted/30 px-4 py-3 space-y-3">
           <div>
-            <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 flex items-center gap-1.5">
               <Package className="w-3 h-3" /> Items
             </p>
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               {bill.items.map((item, i) => (
                 <div key={i} className="flex items-center justify-between text-sm">
                   <div className="flex items-center gap-2">
-                    <span className="text-zinc-300 font-medium">{item.productName}</span>
-                    <span className="text-xs text-zinc-600">× {item.quantity}</span>
+                    <span className="font-medium text-foreground">{item.productName}</span>
+                    <span className="text-xs text-muted-foreground">× {item.quantity}</span>
                     {item.discount > 0 && (
-                      <span className="text-xs text-amber-400 bg-amber-500/10 px-1.5 py-0.5 rounded">
+                      <span className="text-xs text-amber-700 bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded">
                         -{item.discount}%
                       </span>
                     )}
                   </div>
                   <div className="text-right">
-                    <span className="text-zinc-300">₹{fmt(item.amount)}</span>
-                    <span className="text-xs text-zinc-600 ml-2">@₹{item.unitPrice}</span>
+                    <span className="font-medium">₹{fmt(item.amount)}</span>
+                    <span className="text-xs text-muted-foreground ml-2">@₹{item.unitPrice}</span>
                   </div>
                 </div>
               ))}
             </div>
           </div>
-
-          {/* Summary */}
-          <div className="border-t border-zinc-800 pt-3 space-y-1">
-            <div className="flex justify-between text-xs text-zinc-500">
-              <span>Subtotal</span>
-              <span>₹{fmt(bill.subtotal)}</span>
+          <div className="border-t border-border pt-3 space-y-1">
+            <div className="flex justify-between text-xs text-muted-foreground">
+              <span>Subtotal</span><span>₹{fmt(bill.subtotal)}</span>
             </div>
             {bill.discountAmount > 0 && (
-              <div className="flex justify-between text-xs text-emerald-400">
-                <span>Discount</span>
-                <span>-₹{fmt(bill.discountAmount)}</span>
+              <div className="flex justify-between text-xs text-emerald-700">
+                <span>Discount</span><span>-₹{fmt(bill.discountAmount)}</span>
               </div>
             )}
-            <div className="flex justify-between text-xs text-zinc-500">
-              <span>GST</span>
-              <span>₹{fmt(bill.taxAmount)}</span>
+            <div className="flex justify-between text-xs text-muted-foreground">
+              <span>GST</span><span>₹{fmt(bill.taxAmount)}</span>
             </div>
-            <div className="flex justify-between text-sm font-bold text-zinc-100 pt-1 border-t border-zinc-800">
-              <span>Grand Total</span>
-              <span>₹{fmt(bill.grandTotal)}</span>
+            <div className="flex justify-between text-sm font-bold pt-1 border-t border-border">
+              <span>Grand Total</span><span>₹{fmt(bill.grandTotal)}</span>
             </div>
           </div>
-
           {bill.notes && (
-            <p className="text-xs text-zinc-500 italic border-t border-zinc-800 pt-2">Note: {bill.notes}</p>
+            <p className="text-xs text-muted-foreground italic border-t border-border pt-2">Note: {bill.notes}</p>
           )}
         </div>
       )}
@@ -172,97 +205,90 @@ function BillRow({ bill }: { bill: Bill }) {
   );
 }
 
-function PurchaseHistoryPanel({
-  customer,
-  onClose,
-}: {
-  customer: Customer;
-  onClose: () => void;
-}) {
-  const { data: bills, isLoading } = useGetCustomerBills(customer.id, {
-    query: {
-      enabled: true,
-      queryKey: ['customerBills', customer.id],
-    },
-  });
+// ── Purchase History Panel ─────────────────────────────────────────────────
 
+function PurchaseHistoryPanel({ customer, onClose }: { customer: Customer; onClose: () => void }) {
+  const { data: bills, isLoading } = useGetCustomerBills(customer.id, {
+    query: { enabled: true, queryKey: ['customerBills', customer.id] },
+  });
   const billList = (bills ?? []) as Bill[];
   const totalSpend = billList.reduce((s, b) => s + b.grandTotal, 0);
   const paidCount = billList.filter(b => b.status === 'paid').length;
+  const outstanding = billList.filter(b => b.status === 'pending').reduce((s, b) => s + b.grandTotal, 0);
+  const tier = loyaltyTier(customer.loyaltyPoints);
 
   return (
     <>
-      {/* Backdrop */}
-      <div
-        className="fixed inset-0 bg-black/60 z-40 backdrop-blur-sm"
-        onClick={onClose}
-      />
-
-      {/* Slide-over panel */}
-      <div className="fixed right-0 top-0 h-full w-full max-w-lg bg-[#0d0d10] border-l border-zinc-800 z-50 flex flex-col shadow-2xl">
+      <div className="fixed inset-0 bg-black/40 z-40 backdrop-blur-sm" onClick={onClose} />
+      <div className="fixed right-0 top-0 h-full w-full max-w-lg bg-background border-l border-border z-50 flex flex-col shadow-2xl">
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-800 flex-shrink-0">
+        <div className="flex items-center justify-between px-5 py-4 border-b border-border shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-full bg-amber-500/20 flex items-center justify-center">
-              <ShoppingBag className="w-4 h-4 text-amber-400" />
+            <div className={cn('w-10 h-10 rounded-full flex items-center justify-center text-white text-sm font-bold', avatarColor(customer.name))}>
+              {initials(customer.name)}
             </div>
             <div>
-              <h2 className="text-base font-bold text-zinc-100">{customer.name}</h2>
-              <p className="text-xs text-zinc-500">{customer.phone}</p>
+              <h2 className="text-base font-bold text-foreground">{customer.name}</h2>
+              <p className="text-xs text-muted-foreground flex items-center gap-1">
+                <Phone className="w-3 h-3" />{customer.phone}
+              </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="w-7 h-7 rounded-lg bg-zinc-800 hover:bg-zinc-700 flex items-center justify-center transition-colors"
+            className="w-8 h-8 rounded-lg bg-muted hover:bg-muted/80 flex items-center justify-center transition-colors cursor-pointer"
           >
-            <X className="w-4 h-4 text-zinc-400" />
+            <X className="w-4 h-4 text-muted-foreground" />
           </button>
         </div>
 
         {/* Summary strip */}
-        <div className="grid grid-cols-3 divide-x divide-zinc-800 border-b border-zinc-800 flex-shrink-0">
-          <div className="px-4 py-3 text-center">
-            <p className="text-xs text-zinc-500 mb-0.5">Total Spend</p>
-            <p className="text-sm font-bold text-zinc-100">₹{fmt(totalSpend)}</p>
-          </div>
-          <div className="px-4 py-3 text-center">
-            <p className="text-xs text-zinc-500 mb-0.5">Total Bills</p>
-            <p className="text-sm font-bold text-zinc-100">{billList.length}</p>
-          </div>
-          <div className="px-4 py-3 text-center">
-            <p className="text-xs text-zinc-500 mb-0.5">Paid Bills</p>
-            <p className="text-sm font-bold text-emerald-400">{paidCount}</p>
-          </div>
+        <div className="grid grid-cols-4 divide-x divide-border border-b border-border shrink-0">
+          {[
+            { label: 'Total Spend', value: fmtShort(totalSpend), color: 'text-foreground' },
+            { label: 'Total Bills', value: String(billList.length), color: 'text-foreground' },
+            { label: 'Paid', value: String(paidCount), color: 'text-emerald-600' },
+            { label: 'Loyalty', value: String(customer.loyaltyPoints), color: tier.color },
+          ].map(s => (
+            <div key={s.label} className="px-3 py-3 text-center">
+              <p className="text-[10px] text-muted-foreground uppercase tracking-wide mb-1">{s.label}</p>
+              <p className={cn('text-sm font-bold', s.color)}>{s.value}</p>
+            </div>
+          ))}
         </div>
+
+        {/* Outstanding alert */}
+        {outstanding > 0 && (
+          <div className="mx-4 mt-3 px-3 py-2 rounded-lg bg-red-50 border border-red-200 flex items-center gap-2 shrink-0">
+            <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
+            <p className="text-xs text-red-700 font-medium">Outstanding pending amount: ₹{fmt(outstanding)}</p>
+          </div>
+        )}
 
         {/* Bill list */}
         <div className="flex-1 overflow-y-auto px-4 py-4 space-y-2">
           {isLoading && (
             <div className="space-y-2">
-              {[...Array(3)].map((_, i) => (
-                <div key={i} className="h-16 bg-zinc-800/50 rounded-xl animate-pulse" />
+              {[...Array(4)].map((_, i) => (
+                <div key={i} className="h-16 bg-muted/50 rounded-xl animate-pulse" />
               ))}
             </div>
           )}
-
           {!isLoading && billList.length === 0 && (
             <div className="flex flex-col items-center justify-center py-16 text-center">
-              <div className="w-14 h-14 rounded-2xl bg-zinc-800 flex items-center justify-center mb-4">
-                <ShoppingBag className="w-6 h-6 text-zinc-600" />
+              <div className="w-14 h-14 rounded-2xl bg-muted flex items-center justify-center mb-4">
+                <ShoppingBag className="w-6 h-6 text-muted-foreground" />
               </div>
-              <p className="text-zinc-400 font-medium">No purchase history</p>
-              <p className="text-xs text-zinc-600 mt-1">Bills will appear here once created</p>
+              <p className="font-medium text-foreground">No purchase history</p>
+              <p className="text-xs text-muted-foreground mt-1">Bills will appear here once created</p>
             </div>
           )}
-
           {!isLoading && billList.length > 0 && (
             <>
-              <p className="text-xs font-semibold text-zinc-500 uppercase tracking-wider flex items-center gap-1.5 mb-3">
-                <TrendingUp className="w-3 h-3" /> {billList.length} bill{billList.length !== 1 ? 's' : ''} · click any to expand
+              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5 mb-1">
+                <TrendingUp className="w-3 h-3" /> {billList.length} bill{billList.length !== 1 ? 's' : ''} — tap any to expand
               </p>
-              {billList.map(bill => (
-                <BillRow key={bill.id} bill={bill} />
-              ))}
+              {billList.map(bill => <BillRow key={bill.id} bill={bill} />)}
             </>
           )}
         </div>
@@ -271,14 +297,270 @@ function PurchaseHistoryPanel({
   );
 }
 
+// ── Customer Form ─────────────────────────────────────────────────────────
+
+function CustomerForm({
+  editing,
+  onSubmit,
+  onCancel,
+  isPending,
+}: {
+  editing: Customer | null;
+  onSubmit: (data: CustomerInput) => void;
+  onCancel: () => void;
+  isPending: boolean;
+}) {
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget);
+    onSubmit({
+      name: fd.get('name') as string,
+      phone: fd.get('phone') as string,
+      email: (fd.get('email') as string) || undefined,
+      gstNumber: (fd.get('gstNumber') as string) || undefined,
+      address: (fd.get('address') as string) || undefined,
+    });
+  };
+
+  return (
+    <form onSubmit={handleSubmit} className="space-y-4 mt-2">
+      <div className="grid grid-cols-2 gap-4">
+        <div className="space-y-1.5">
+          <Label htmlFor="name">Name *</Label>
+          <Input id="name" name="name" required placeholder="Customer name" defaultValue={editing?.name} data-testid="input-name" />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="phone">Phone *</Label>
+          <Input id="phone" name="phone" required placeholder="10-digit mobile" defaultValue={editing?.phone} data-testid="input-phone" />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="email">Email</Label>
+          <Input id="email" name="email" type="email" placeholder="optional" defaultValue={editing?.email || ''} data-testid="input-email" />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="gstNumber">GST Number</Label>
+          <Input id="gstNumber" name="gstNumber" placeholder="optional" defaultValue={editing?.gstNumber || ''} data-testid="input-gst" />
+        </div>
+        <div className="space-y-1.5 col-span-2">
+          <Label htmlFor="address">Address</Label>
+          <Input id="address" name="address" placeholder="optional" defaultValue={editing?.address || ''} data-testid="input-address" />
+        </div>
+      </div>
+      <div className="flex justify-end gap-2 pt-1">
+        <Button type="button" variant="outline" onClick={onCancel}>Cancel</Button>
+        <Button type="submit" disabled={isPending} data-testid="button-save-customer">
+          {isPending ? 'Saving…' : editing ? 'Update Customer' : 'Add Customer'}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+// ── Customer Card ─────────────────────────────────────────────────────────
+
+function CustomerCard({
+  customer,
+  onEdit,
+  onDelete,
+  onHistory,
+}: {
+  customer: Customer;
+  onEdit: (c: Customer) => void;
+  onDelete: (c: Customer) => void;
+  onHistory: (c: Customer) => void;
+}) {
+  const { toast } = useToast();
+  const [, setLocation] = useLocation();
+  const tier = loyaltyTier(customer.loyaltyPoints);
+  const hasOutstanding = customer.outstandingAmount > 0;
+
+  const copyToClipboard = (text: string, label: string) => {
+    navigator.clipboard.writeText(text).then(() => {
+      toast({ title: `${label} copied!` });
+    });
+  };
+
+  const startBilling = () => {
+    localStorage.setItem('billing_customer', JSON.stringify({ id: customer.id, name: customer.name, phone: customer.phone }));
+    setLocation('/billing');
+  };
+
+  return (
+    <div
+      className={cn(
+        'bg-card rounded-xl border shadow-sm hover:shadow-md transition-all duration-200 flex flex-col',
+        hasOutstanding ? 'border-red-200' : 'border-border',
+      )}
+      data-testid={`customer-card-${customer.id}`}
+    >
+      {/* Card header */}
+      <div className="px-4 pt-4 pb-3">
+        <div className="flex items-start justify-between gap-2">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className={cn('w-10 h-10 rounded-full flex items-center justify-center text-white text-sm font-bold shrink-0', avatarColor(customer.name))}>
+              {initials(customer.name)}
+            </div>
+            <div className="min-w-0">
+              <h3 className="font-bold text-foreground leading-snug truncate">{customer.name}</h3>
+              <span className={cn('inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full border mt-0.5', tier.bg, tier.color)}>
+                <Star className="w-2.5 h-2.5" />{tier.label}
+              </span>
+            </div>
+          </div>
+          {hasOutstanding && (
+            <div className="shrink-0 flex items-center gap-1 text-[10px] font-semibold text-red-700 bg-red-50 border border-red-200 px-2 py-1 rounded-full">
+              <AlertCircle className="w-3 h-3" />Due
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Contact info */}
+      <div className="px-4 space-y-1.5 pb-3">
+        <div className="flex items-center justify-between group">
+          <a
+            href={`tel:${customer.phone}`}
+            className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors"
+          >
+            <Phone className="w-3.5 h-3.5 shrink-0" />
+            <span>{customer.phone}</span>
+          </a>
+          <button
+            onClick={() => copyToClipboard(customer.phone, 'Phone')}
+            className="opacity-0 group-hover:opacity-100 transition-opacity p-1 rounded hover:bg-muted cursor-pointer"
+            title="Copy phone"
+          >
+            <Copy className="w-3 h-3 text-muted-foreground" />
+          </button>
+        </div>
+        {customer.email && (
+          <div className="flex items-center justify-between group">
+            <a
+              href={`mailto:${customer.email}`}
+              className="flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors truncate"
+            >
+              <Mail className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">{customer.email}</span>
+            </a>
+            <button
+              onClick={() => copyToClipboard(customer.email!, 'Email')}
+              className="opacity-0 group-hover:opacity-100 transition-opacity p-1 rounded hover:bg-muted cursor-pointer shrink-0"
+              title="Copy email"
+            >
+              <Copy className="w-3 h-3 text-muted-foreground" />
+            </button>
+          </div>
+        )}
+        {customer.address && (
+          <p className="flex items-start gap-2 text-sm text-muted-foreground">
+            <MapPin className="w-3.5 h-3.5 mt-0.5 shrink-0" />
+            <span className="line-clamp-1">{customer.address}</span>
+          </p>
+        )}
+        {customer.gstNumber && (
+          <p className="flex items-center gap-2 text-xs text-muted-foreground">
+            <Hash className="w-3.5 h-3.5 shrink-0" />GST: {customer.gstNumber}
+          </p>
+        )}
+      </div>
+
+      {/* Stats */}
+      <div className="mx-4 rounded-lg bg-muted/40 border border-border p-3 grid grid-cols-2 gap-x-4 gap-y-1.5">
+        <div className="flex justify-between items-center">
+          <span className="text-xs text-muted-foreground">Purchases</span>
+          <span className="text-xs font-bold text-foreground">{fmtShort(customer.totalPurchases)}</span>
+        </div>
+        <div className="flex justify-between items-center">
+          <span className="text-xs text-muted-foreground">Bills</span>
+          <span className="text-xs font-bold text-foreground">{customer.totalBills}</span>
+        </div>
+        <div className="flex justify-between items-center">
+          <span className="text-xs text-muted-foreground">Outstanding</span>
+          <span className={cn('text-xs font-bold', hasOutstanding ? 'text-red-600' : 'text-muted-foreground')}>
+            {hasOutstanding ? `₹${customer.outstandingAmount.toLocaleString('en-IN')}` : '—'}
+          </span>
+        </div>
+        <div className="flex justify-between items-center">
+          <span className="text-xs text-muted-foreground">Points</span>
+          <span className={cn('text-xs font-bold', tier.color)}>{customer.loyaltyPoints}</span>
+        </div>
+      </div>
+
+      {/* Actions */}
+      <div className="p-3 pt-3 mt-auto space-y-2">
+        {/* Primary actions */}
+        <div className="grid grid-cols-3 gap-1.5">
+          <button
+            onClick={startBilling}
+            className="flex flex-col items-center gap-1 px-2 py-2 rounded-lg bg-primary/5 hover:bg-primary/10 border border-primary/20 transition-colors cursor-pointer group"
+            title="New Bill"
+          >
+            <FileText className="w-4 h-4 text-primary" />
+            <span className="text-[10px] font-medium text-primary">New Bill</span>
+          </button>
+          <button
+            onClick={() => onHistory(customer)}
+            className="flex flex-col items-center gap-1 px-2 py-2 rounded-lg bg-muted/50 hover:bg-muted border border-border transition-colors cursor-pointer"
+            data-testid={`button-view-bills-${customer.id}`}
+            title="Purchase History"
+          >
+            <ShoppingBag className="w-4 h-4 text-muted-foreground" />
+            <span className="text-[10px] font-medium text-muted-foreground">History</span>
+          </button>
+          <a
+            href={`tel:${customer.phone}`}
+            className="flex flex-col items-center gap-1 px-2 py-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition-colors"
+            title="Call customer"
+          >
+            <Phone className="w-4 h-4 text-emerald-700" />
+            <span className="text-[10px] font-medium text-emerald-700">Call</span>
+          </a>
+        </div>
+
+        {/* Secondary actions */}
+        <div className="flex items-center gap-1.5">
+          {customer.email && (
+            <a
+              href={`mailto:${customer.email}`}
+              className="flex-1 flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg bg-muted/50 hover:bg-muted border border-border text-xs text-muted-foreground transition-colors"
+              title="Send email"
+            >
+              <Mail className="w-3.5 h-3.5" /> Email
+            </a>
+          )}
+          <button
+            onClick={() => onEdit(customer)}
+            className="flex-1 flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg bg-muted/50 hover:bg-muted border border-border text-xs text-muted-foreground transition-colors cursor-pointer"
+            data-testid={`button-edit-${customer.id}`}
+            title="Edit customer"
+          >
+            <Edit className="w-3.5 h-3.5" /> Edit
+          </button>
+          <button
+            onClick={() => onDelete(customer)}
+            className="flex items-center justify-center gap-1.5 px-2 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 border border-red-200 text-xs text-red-700 transition-colors cursor-pointer"
+            data-testid={`button-delete-${customer.id}`}
+            title="Delete customer"
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // ── Main Page ──────────────────────────────────────────────────────────────
 
 export default function Customers() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
+
   const [search, setSearch] = useState('');
+  const [sortKey, setSortKey] = useState<SortKey>('name');
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingCustomer, setEditingCustomer] = useState<Customer | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Customer | null>(null);
   const [historyCustomer, setHistoryCustomer] = useState<Customer | null>(null);
 
   const { data: customersData, isLoading } = useGetCustomers({ search });
@@ -286,47 +568,37 @@ export default function Customers() {
   const createMutation = useCreateCustomer({
     mutation: {
       onSuccess: () => {
-        toast({ title: 'Customer created successfully' });
+        toast({ title: 'Customer added', description: 'New customer created successfully.' });
         queryClient.invalidateQueries({ queryKey: getGetCustomersQueryKey() });
         setIsDialogOpen(false);
       },
     },
   });
-
   const updateMutation = useUpdateCustomer({
     mutation: {
       onSuccess: () => {
-        toast({ title: 'Customer updated successfully' });
+        toast({ title: 'Customer updated' });
         queryClient.invalidateQueries({ queryKey: getGetCustomersQueryKey() });
         setIsDialogOpen(false);
         setEditingCustomer(null);
       },
     },
   });
-
   const deleteMutation = useDeleteCustomer({
     mutation: {
       onSuccess: () => {
-        toast({ title: 'Customer deleted successfully' });
+        toast({ title: 'Customer deleted' });
         queryClient.invalidateQueries({ queryKey: getGetCustomersQueryKey() });
+        setDeleteTarget(null);
       },
     },
   });
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const formData = new FormData(e.currentTarget);
-    const customerData: CustomerInput = {
-      name: formData.get('name') as string,
-      phone: formData.get('phone') as string,
-      email: (formData.get('email') as string) || undefined,
-      gstNumber: (formData.get('gstNumber') as string) || undefined,
-      address: (formData.get('address') as string) || undefined,
-    };
+  const handleSubmit = (data: CustomerInput) => {
     if (editingCustomer) {
-      updateMutation.mutate({ id: editingCustomer.id, data: customerData });
+      updateMutation.mutate({ id: editingCustomer.id, data });
     } else {
-      createMutation.mutate({ data: customerData });
+      createMutation.mutate({ data });
     }
   };
 
@@ -335,173 +607,175 @@ export default function Customers() {
     setIsDialogOpen(true);
   };
 
-  const handleDelete = (id: number) => {
-    if (confirm('Are you sure you want to delete this customer?')) {
-      deleteMutation.mutate({ id });
-    }
-  };
+  const allCustomers = customersData?.customers ?? [];
+
+  // Sort client-side
+  const sorted = useMemo(() => {
+    return [...allCustomers].sort((a, b) => {
+      switch (sortKey) {
+        case 'purchases':   return b.totalPurchases - a.totalPurchases;
+        case 'outstanding': return b.outstandingAmount - a.outstandingAmount;
+        case 'loyalty':     return b.loyaltyPoints - a.loyaltyPoints;
+        default:            return a.name.localeCompare(b.name);
+      }
+    });
+  }, [allCustomers, sortKey]);
+
+  // Summary stats
+  const totalOutstanding = allCustomers.reduce((s, c) => s + c.outstandingAmount, 0);
+  const totalLoyalty = allCustomers.reduce((s, c) => s + c.loyaltyPoints, 0);
 
   return (
-    <div className="p-8 space-y-6">
-      {/* History panel */}
+    <div className="p-7 space-y-6 max-w-[1400px]">
+      {/* Purchase history panel */}
       {historyCustomer && (
-        <PurchaseHistoryPanel
-          customer={historyCustomer}
-          onClose={() => setHistoryCustomer(null)}
-        />
+        <PurchaseHistoryPanel customer={historyCustomer} onClose={() => setHistoryCustomer(null)} />
       )}
 
+      {/* Delete confirm */}
+      <AlertDialog open={!!deleteTarget} onOpenChange={open => !open && setDeleteTarget(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete {deleteTarget?.name}?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently delete the customer and cannot be undone. Purchase history and billing records will not be affected.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={() => deleteTarget && deleteMutation.mutate({ id: deleteTarget.id })}
+            >
+              Delete Customer
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-4xl font-bold mb-2">Customer Directory</h1>
-          <p className="text-muted-foreground">Manage your customer relationships</p>
+          <h1 className="text-2xl font-bold text-foreground tracking-tight">Customers</h1>
+          <p className="text-sm text-muted-foreground mt-0.5">Manage your customer relationships</p>
         </div>
-        <Dialog open={isDialogOpen} onOpenChange={(open) => {
-          setIsDialogOpen(open);
-          if (!open) setEditingCustomer(null);
-        }}>
+        <Dialog open={isDialogOpen} onOpenChange={open => { setIsDialogOpen(open); if (!open) setEditingCustomer(null); }}>
           <DialogTrigger asChild>
-            <Button className="gap-2" data-testid="button-add-customer">
-              <Plus className="w-4 h-4" />
-              Add Customer
+            <Button className="gap-2 shrink-0 cursor-pointer" data-testid="button-add-customer">
+              <Plus className="w-4 h-4" /> Add Customer
             </Button>
           </DialogTrigger>
-          <DialogContent className="max-w-2xl">
+          <DialogContent className="max-w-xl">
             <DialogHeader>
               <DialogTitle>{editingCustomer ? 'Edit Customer' : 'Add New Customer'}</DialogTitle>
             </DialogHeader>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="name">Name</Label>
-                  <Input id="name" name="name" required defaultValue={editingCustomer?.name} data-testid="input-name" />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="phone">Phone</Label>
-                  <Input id="phone" name="phone" required defaultValue={editingCustomer?.phone} data-testid="input-phone" />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="email">Email (Optional)</Label>
-                  <Input id="email" name="email" type="email" defaultValue={editingCustomer?.email || ''} data-testid="input-email" />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="gstNumber">GST Number (Optional)</Label>
-                  <Input id="gstNumber" name="gstNumber" defaultValue={editingCustomer?.gstNumber || ''} data-testid="input-gst" />
-                </div>
-                <div className="space-y-2 col-span-2">
-                  <Label htmlFor="address">Address (Optional)</Label>
-                  <Input id="address" name="address" defaultValue={editingCustomer?.address || ''} data-testid="input-address" />
-                </div>
-              </div>
-              <div className="flex justify-end gap-2">
-                <Button type="button" variant="outline" onClick={() => { setIsDialogOpen(false); setEditingCustomer(null); }}>
-                  Cancel
-                </Button>
-                <Button type="submit" data-testid="button-save-customer">
-                  {editingCustomer ? 'Update' : 'Create'} Customer
-                </Button>
-              </div>
-            </form>
+            <CustomerForm
+              editing={editingCustomer}
+              onSubmit={handleSubmit}
+              onCancel={() => { setIsDialogOpen(false); setEditingCustomer(null); }}
+              isPending={createMutation.isPending || updateMutation.isPending}
+            />
           </DialogContent>
         </Dialog>
       </div>
 
-      {/* Search */}
-      <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-        <Input
-          placeholder="Search customers..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="pl-10"
-          data-testid="input-search-customers"
-        />
-      </div>
-
-      {/* Grid */}
-      {isLoading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {[...Array(6)].map((_, i) => (
-            <div key={i} className="h-64 bg-muted/50 rounded-2xl animate-pulse" />
-          ))}
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {customersData?.customers.map((customer) => (
-            <Card
-              key={customer.id}
-              className="p-6 rounded-2xl hover:shadow-lg transition-shadow"
-              data-testid={`customer-card-${customer.id}`}
-            >
-              <div className="flex items-start justify-between mb-4">
-                <div>
-                  <h3 className="text-xl font-bold mb-1">{customer.name}</h3>
-                  <p className="text-sm text-muted-foreground flex items-center gap-1">
-                    <Phone className="w-3 h-3" />
-                    {customer.phone}
-                  </p>
-                </div>
-                <div className="flex gap-1">
-                  <Button size="sm" variant="outline" onClick={() => handleEdit(customer)} data-testid={`button-edit-${customer.id}`}>
-                    <Edit className="w-4 h-4" />
-                  </Button>
-                  <Button size="sm" variant="outline" onClick={() => handleDelete(customer.id)} data-testid={`button-delete-${customer.id}`}>
-                    <Trash2 className="w-4 h-4 text-red-600" />
-                  </Button>
-                </div>
+      {/* Summary stats */}
+      {!isLoading && allCustomers.length > 0 && (
+        <div className="grid grid-cols-3 gap-4">
+          {[
+            { icon: Users, label: 'Total Customers', value: String(allCustomers.length), iconBg: 'bg-blue-50', iconColor: 'text-blue-600' },
+            { icon: AlertCircle, label: 'Outstanding Amount', value: totalOutstanding > 0 ? `₹${totalOutstanding.toLocaleString('en-IN')}` : '₹0', iconBg: totalOutstanding > 0 ? 'bg-red-50' : 'bg-gray-50', iconColor: totalOutstanding > 0 ? 'text-red-600' : 'text-gray-400' },
+            { icon: Coins, label: 'Total Loyalty Points', value: totalLoyalty.toLocaleString('en-IN'), iconBg: 'bg-amber-50', iconColor: 'text-amber-600' },
+          ].map(s => (
+            <div key={s.label} className="bg-card rounded-xl border border-border px-4 py-3 flex items-center gap-3 shadow-sm">
+              <div className={cn('w-9 h-9 rounded-lg flex items-center justify-center shrink-0', s.iconBg)}>
+                <s.icon className={cn('w-4 h-4', s.iconColor)} />
               </div>
-
-              <div className="space-y-2 text-sm mb-4">
-                {customer.email && (
-                  <p className="flex items-center gap-2 text-muted-foreground">
-                    <Mail className="w-4 h-4" />{customer.email}
-                  </p>
-                )}
-                {customer.address && (
-                  <p className="flex items-center gap-2 text-muted-foreground">
-                    <MapPin className="w-4 h-4" />{customer.address}
-                  </p>
-                )}
+              <div>
+                <p className="text-xs text-muted-foreground">{s.label}</p>
+                <p className="text-base font-bold text-foreground">{s.value}</p>
               </div>
-
-              <div className="border-t pt-4 space-y-2">
-                <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Total Purchases</span>
-                  <span className="font-semibold">₹{customer.totalPurchases.toLocaleString('en-IN')}</span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Total Bills</span>
-                  <span className="font-semibold">{customer.totalBills}</span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Outstanding</span>
-                  <span className="font-semibold text-red-600">₹{customer.outstandingAmount.toLocaleString('en-IN')}</span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Loyalty Points</span>
-                  <span className="font-semibold text-green-600">{customer.loyaltyPoints}</span>
-                </div>
-              </div>
-
-              <Button
-                variant="outline"
-                className="w-full mt-4 gap-2"
-                onClick={() => setHistoryCustomer(customer)}
-                data-testid={`button-view-bills-${customer.id}`}
-              >
-                <ShoppingBag className="w-4 h-4" />
-                View Purchase History
-              </Button>
-            </Card>
+            </div>
           ))}
         </div>
       )}
 
-      {customersData && customersData.customers.length === 0 && (
-        <div className="text-center py-12">
-          <p className="text-muted-foreground">No customers found</p>
+      {/* Search + Sort */}
+      <div className="flex gap-3">
+        <div className="relative flex-1">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
+          <Input
+            placeholder="Search by name, phone or email…"
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            className="pl-9"
+            data-testid="input-search-customers"
+          />
+          {search && (
+            <button
+              onClick={() => setSearch('')}
+              className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer"
+            >
+              <X className="w-4 h-4 text-muted-foreground hover:text-foreground" />
+            </button>
+          )}
         </div>
+        <Select value={sortKey} onValueChange={v => setSortKey(v as SortKey)}>
+          <SelectTrigger className="w-44 gap-2" aria-label="Sort customers">
+            <ArrowUpDown className="w-3.5 h-3.5 text-muted-foreground" />
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="name">Name (A–Z)</SelectItem>
+            <SelectItem value="purchases">Top Buyers</SelectItem>
+            <SelectItem value="outstanding">Outstanding</SelectItem>
+            <SelectItem value="loyalty">Loyalty Points</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      {/* Grid */}
+      {isLoading ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {[...Array(6)].map((_, i) => (
+            <div key={i} className="h-72 bg-muted/50 rounded-xl animate-pulse" />
+          ))}
+        </div>
+      ) : sorted.length === 0 ? (
+        <div className="flex flex-col items-center justify-center py-20 text-center">
+          <div className="w-16 h-16 rounded-2xl bg-muted flex items-center justify-center mb-4">
+            <Users className="w-8 h-8 text-muted-foreground" />
+          </div>
+          <p className="font-semibold text-foreground text-lg">
+            {search ? 'No customers found' : 'No customers yet'}
+          </p>
+          <p className="text-sm text-muted-foreground mt-1">
+            {search ? `Try a different search term` : 'Add your first customer to get started'}
+          </p>
+          {!search && (
+            <Button className="mt-4 gap-2 cursor-pointer" onClick={() => setIsDialogOpen(true)}>
+              <Plus className="w-4 h-4" /> Add First Customer
+            </Button>
+          )}
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {sorted.map(customer => (
+            <CustomerCard
+              key={customer.id}
+              customer={customer}
+              onEdit={handleEdit}
+              onDelete={c => setDeleteTarget(c)}
+              onHistory={c => setHistoryCustomer(c)}
+            />
+          ))}
+        </div>
+      )}
+
+      {sorted.length > 0 && (
+        <p className="text-xs text-center text-muted-foreground pb-2">
+          Showing {sorted.length} of {customersData?.total ?? sorted.length} customers
+        </p>
       )}
     </div>
   );
