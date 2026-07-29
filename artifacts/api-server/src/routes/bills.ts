@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { db, billsTable, productsTable, customersTable } from "@workspace/db";
-import { eq, like, and, SQL, sql, desc, gte, lte } from "drizzle-orm";
+import { eq, like, and, SQL, sql, desc, gte, lte, or } from "drizzle-orm";
 import { CreateBillBody, UpdateBillBody } from "@workspace/api-zod";
 
 const router = Router();
@@ -72,8 +72,27 @@ router.post("/bills", async (req, res): Promise<void> => {
   });
   const discountAmount = d.discountAmount ?? 0;
   const grandTotal = subtotal + taxAmount - discountAmount;
+  // Auto-create or link a customer record when a phone is given without an existing customerId
+  let resolvedCustomerId = d.customerId ?? undefined;
+  if (!resolvedCustomerId && d.customerPhone) {
+    const [existing] = await db.select({ id: customersTable.id })
+      .from(customersTable)
+      .where(or(
+        eq(customersTable.phone, d.customerPhone),
+        ...(d.customerName ? [eq(customersTable.name, d.customerName)] : []),
+      ));
+    if (existing) {
+      resolvedCustomerId = existing.id;
+    } else if (d.customerName && d.customerName !== "Walk-in Customer") {
+      const [created] = await db.insert(customersTable)
+        .values({ name: d.customerName, phone: d.customerPhone })
+        .returning({ id: customersTable.id });
+      resolvedCustomerId = created?.id;
+    }
+  }
+
   const [bill] = await db.insert(billsTable).values({
-    billNumber, customerId: d.customerId ?? undefined,
+    billNumber, customerId: resolvedCustomerId,
     customerName: d.customerName ?? undefined,
     customerPhone: d.customerPhone ?? undefined,
     items, subtotal: String(subtotal), discountAmount: String(discountAmount),
