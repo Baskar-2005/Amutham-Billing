@@ -59,13 +59,21 @@ router.post("/bills", async (req, res): Promise<void> => {
   const billNumber = `INV-${Date.now()}-${++billCounter}`;
   let subtotal = 0;
   let taxAmount = 0;
+  // Fetch real product names in one query
+  const productIds = d.items.map(i => i.productId);
+  const productRows = await db.select({ id: productsTable.id, name: productsTable.name })
+    .from(productsTable)
+    .where(sql`${productsTable.id} = ANY(${productIds})`);
+  const productNameMap = new Map(productRows.map(p => [p.id, p.name]));
+
   const items = d.items.map(item => {
     const amount = item.quantity * item.unitPrice * (1 - (item.discount ?? 0) / 100);
     const tax = amount * (item.gstPercent ?? 18) / 100;
     subtotal += amount;
     taxAmount += tax;
     return {
-      productId: item.productId, productName: `Product ${item.productId}`,
+      productId: item.productId,
+      productName: productNameMap.get(item.productId) ?? `Product ${item.productId}`,
       quantity: item.quantity, unitPrice: item.unitPrice,
       discount: item.discount ?? 0, gstPercent: item.gstPercent ?? 18, amount,
     };
