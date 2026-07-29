@@ -36,9 +36,9 @@ import {
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useQueryClient } from '@tanstack/react-query';
-import type { Employee, EmployeeInput } from '@workspace/api-client-react';
+import type { Employee, EmployeeInput, EmployeeUpdate } from '@workspace/api-client-react';
 
-const ROLES = ['ADMIN', 'MANAGER', 'CASHIER', 'STAFF'] as const;
+const ROLES = ['ADMIN', 'MANAGER', 'CASHIER'] as const; // must match API enum: admin | manager | cashier
 
 const ROLE_STYLES: Record<string, { bg: string; text: string; border: string }> = {
   ADMIN:   { bg: 'bg-red-100',    text: 'text-red-700',    border: 'border-red-200' },
@@ -108,18 +108,26 @@ export default function Employees() {
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
-    const data: EmployeeInput = {
-      name:     fd.get('name') as string,
-      username: fd.get('username') as string,
-      password: fd.get('password') as string,
-      role:     fd.get('role') as EmployeeInput['role'],
-      phone:    (fd.get('phone') as string) || undefined,
-      email:    (fd.get('email') as string) || undefined,
-    };
+
     if (editingEmployee) {
-      updateMutation.mutate({ id: editingEmployee.id, data });
+      // Update: API only accepts name, role, phone, email, status — no username/password
+      const updateData: EmployeeUpdate = {
+        name:  (fd.get('name') as string)  || undefined,
+        role:  (fd.get('role') as EmployeeUpdate['role']) || undefined,
+        phone: (fd.get('phone') as string) || undefined,
+        email: (fd.get('email') as string) || undefined,
+      };
+      updateMutation.mutate({ id: editingEmployee.id, data: updateData });
     } else {
-      createMutation.mutate({ data });
+      const createData: EmployeeInput = {
+        name:     fd.get('name') as string,
+        username: fd.get('username') as string,
+        password: fd.get('password') as string,
+        role:     fd.get('role') as EmployeeInput['role'],
+        phone:    (fd.get('phone') as string) || undefined,
+        email:    (fd.get('email') as string) || undefined,
+      };
+      createMutation.mutate({ data: createData });
     }
   };
 
@@ -294,22 +302,32 @@ export default function Employees() {
                 <Label htmlFor="name">Full Name *</Label>
                 <Input id="name" name="name" required defaultValue={editingEmployee?.name} placeholder="Ravi Kumar" />
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="username">Username *</Label>
-                <Input id="username" name="username" required defaultValue={editingEmployee?.username} placeholder="ravi" />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="password">{editingEmployee ? 'New Password' : 'Password *'}</Label>
-                <Input id="password" name="password" type="password" required={!editingEmployee} placeholder="••••••••" />
-              </div>
+              {/* Username & Password — only for new employees */}
+              {!editingEmployee && (
+                <>
+                  <div className="space-y-2">
+                    <Label htmlFor="username">Username *</Label>
+                    <Input id="username" name="username" required placeholder="ravi" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="password">Password *</Label>
+                    <Input id="password" name="password" type="password" required placeholder="••••••••" />
+                  </div>
+                </>
+              )}
+              {editingEmployee && (
+                <div className="col-span-2 p-3 rounded-xl bg-muted/50 border border-border text-sm text-muted-foreground">
+                  Username <span className="font-mono font-semibold text-foreground">@{editingEmployee.username}</span> cannot be changed. Password changes are handled separately.
+                </div>
+              )}
               <div className="space-y-2 col-span-2">
                 <Label htmlFor="role">Role *</Label>
-                <Select name="role" required defaultValue={editingEmployee?.role ?? ''}>
+                <Select name="role" required defaultValue={editingEmployee?.role?.toLowerCase() ?? ''}>
                   <SelectTrigger>
                     <SelectValue placeholder="Select role" />
                   </SelectTrigger>
                   <SelectContent>
-                    {ROLES.map(r => <SelectItem key={r} value={r}>{r}</SelectItem>)}
+                    {ROLES.map(r => <SelectItem key={r} value={r.toLowerCase()}>{r}</SelectItem>)}
                   </SelectContent>
                 </Select>
               </div>
