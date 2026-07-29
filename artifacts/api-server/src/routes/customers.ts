@@ -5,7 +5,60 @@ import { CreateCustomerBody, UpdateCustomerBody } from "@workspace/api-zod";
 
 const router = Router();
 
-function toCustomer(c: typeof customersTable.$inferSelect, totalPurchases = 0, totalBills = 0) {
+/** 1 loyalty point per ₹100 spent (rounded down) */
+function calcLoyaltyPoints(totalSpent: number): number {
+  return Math.floor(totalSpent / 100);
+}
+
+/** Live stats for one customer from the bills table */
+async function getCustomerStats(customerId: number) {
+  const [row] = await db
+    .select({
+      totalPurchases: sql<string>`coalesce(sum(${billsTable.grandTotal}), 0)`,
+      totalBills: sql<string>`cast(count(*) as int)`,
+      outstandingAmount: sql<string>`coalesce(sum(case when ${billsTable.paymentMode} = 'credit' and ${billsTable.status} != 'cancelled' then ${billsTable.grandTotal} else 0 end), 0)`,
+    })
+    .from(billsTable)
+    .where(eq(billsTable.customerId, customerId));
+  const totalPurchases = parseFloat(row?.totalPurchases ?? "0");
+  return {
+    totalPurchases,
+    totalBills: Number(row?.totalBills ?? 0),
+    outstandingAmount: parseFloat(row?.outstandingAmount ?? "0"),
+    loyaltyPoints: calcLoyaltyPoints(totalPurchases),
+  };
+}
+
+/** Batch stats for all customers in one query */
+async function getAllCustomerStats(): Promise<Map<number, { totalPurchases: number; totalBills: number; outstandingAmount: number; loyaltyPoints: number }>> {
+  const rows = await db
+    .select({
+      customerId: billsTable.customerId,
+      totalPurchases: sql<string>`coalesce(sum(${billsTable.grandTotal}), 0)`,
+      totalBills: sql<string>`cast(count(*) as int)`,
+      outstandingAmount: sql<string>`coalesce(sum(case when ${billsTable.paymentMode} = 'credit' and ${billsTable.status} != 'cancelled' then ${billsTable.grandTotal} else 0 end), 0)`,
+    })
+    .from(billsTable)
+    .where(sql`${billsTable.customerId} is not null`)
+    .groupBy(billsTable.customerId);
+  const map = new Map<number, { totalPurchases: number; totalBills: number; outstandingAmount: number; loyaltyPoints: number }>();
+  for (const r of rows) {
+    if (r.customerId === null) continue;
+    const totalPurchases = parseFloat(r.totalPurchases);
+    map.set(r.customerId, {
+      totalPurchases,
+      totalBills: Number(r.totalBills),
+      outstandingAmount: parseFloat(r.outstandingAmount),
+      loyaltyPoints: calcLoyaltyPoints(totalPurchases),
+    });
+  }
+  return map;
+}
+
+function toCustomer(
+  c: typeof customersTable.$inferSelect,
+  stats: { totalPurchases: number; totalBills: number; outstandingAmount: number; loyaltyPoints: number },
+) {
   return {
     id: c.id,
     name: c.name,
@@ -13,10 +66,10 @@ function toCustomer(c: typeof customersTable.$inferSelect, totalPurchases = 0, t
     email: c.email ?? null,
     gstNumber: c.gstNumber ?? null,
     address: c.address ?? null,
-    outstandingAmount: parseFloat(c.outstandingAmount),
-    loyaltyPoints: c.loyaltyPoints,
-    totalPurchases,
-    totalBills,
+    outstandingAmount: stats.outstandingAmount,
+    loyaltyPoints: stats.loyaltyPoints,
+    totalPurchases: stats.totalPurchases,
+    totalBills: stats.totalBills,
     createdAt: c.createdAt.toISOString(),
   };
 }
@@ -29,13 +82,19 @@ router.get("/customers", async (req, res): Promise<void> => {
   const limitNum = Math.min(100, parseInt(limit, 10));
   const offset = (pageNum - 1) * limitNum;
   const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
-  const customers = await db.select().from(customersTable).where(whereClause).limit(limitNum).offset(offset);
-  const [{ count }] = await db.select({ count: sql<number>`cast(count(*) as int)` }).from(customersTable).where(whereClause);
-  const result = await Promise.all(customers.map(async (c) => {
-    const bills = await db.select({ grandTotal: billsTable.grandTotal }).from(billsTable).where(eq(billsTable.customerId, c.id));
-    return toCustomer(c, bills.reduce((s, b) => s + parseFloat(b.grandTotal), 0), bills.length);
-  }));
-  res.json({ customers: result, total: count, page: pageNum, limit: limitNum });
+  const [customers, [{ count }], statsMap] = await Promise.all([
+    db.select().from(customersTable).where(whereClause).limit(limitNum).offset(offset),
+    db.select({ count: sql<number>`cast(count(*) as int)` }).from(customersTable).where(whereClause),
+    getAllCustomerStats(),
+  ]);
+  res.json({
+    customers: customers.map((c) =>
+      toCustomer(c, statsMap.get(c.id) ?? { totalPurchases: 0, totalBills: 0, outstandingAmount: 0, loyaltyPoints: 0 }),
+    ),
+    total: count,
+    page: pageNum,
+    limit: limitNum,
+  });
 });
 
 router.post("/customers", async (req, res): Promise<void> => {
@@ -49,15 +108,17 @@ router.post("/customers", async (req, res): Promise<void> => {
     gstNumber: d.gstNumber ?? undefined,
     address: d.address ?? undefined,
   }).returning();
-  res.status(201).json(toCustomer(customer!));
+  res.status(201).json(toCustomer(customer!, { totalPurchases: 0, totalBills: 0, outstandingAmount: 0, loyaltyPoints: 0 }));
 });
 
 router.get("/customers/:id", async (req, res): Promise<void> => {
   const id = parseInt(Array.isArray(req.params.id) ? req.params.id[0]! : req.params.id!, 10);
-  const [c] = await db.select().from(customersTable).where(eq(customersTable.id, id));
+  const [[c], stats] = await Promise.all([
+    db.select().from(customersTable).where(eq(customersTable.id, id)),
+    getCustomerStats(id),
+  ]);
   if (!c) { res.status(404).json({ error: "Not found" }); return; }
-  const bills = await db.select({ grandTotal: billsTable.grandTotal }).from(billsTable).where(eq(billsTable.customerId, id));
-  res.json(toCustomer(c, bills.reduce((s, b) => s + parseFloat(b.grandTotal), 0), bills.length));
+  res.json(toCustomer(c, stats));
 });
 
 router.patch("/customers/:id", async (req, res): Promise<void> => {
@@ -71,11 +132,12 @@ router.patch("/customers/:id", async (req, res): Promise<void> => {
   if (d.email !== undefined) updates.email = d.email;
   if (d.gstNumber !== undefined) updates.gstNumber = d.gstNumber;
   if (d.address !== undefined) updates.address = d.address;
-  if (d.outstandingAmount !== undefined) updates.outstandingAmount = String(d.outstandingAmount);
-  if (d.loyaltyPoints !== undefined) updates.loyaltyPoints = d.loyaltyPoints;
-  const [updated] = await db.update(customersTable).set(updates).where(eq(customersTable.id, id)).returning();
+  const [[updated], stats] = await Promise.all([
+    db.update(customersTable).set(updates).where(eq(customersTable.id, id)).returning(),
+    getCustomerStats(id),
+  ]);
   if (!updated) { res.status(404).json({ error: "Not found" }); return; }
-  res.json(toCustomer(updated));
+  res.json(toCustomer(updated, stats));
 });
 
 router.delete("/customers/:id", async (req, res): Promise<void> => {

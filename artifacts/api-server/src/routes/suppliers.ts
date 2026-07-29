@@ -1,16 +1,60 @@
 import { Router } from "express";
-import { db, suppliersTable } from "@workspace/db";
+import { db, suppliersTable, purchasesTable } from "@workspace/db";
 import { eq, like, and, SQL, sql } from "drizzle-orm";
 import { CreateSupplierBody, UpdateSupplierBody } from "@workspace/api-zod";
 
 const router = Router();
 
-function toSupplier(s: typeof suppliersTable.$inferSelect) {
+/** Compute live totals for a single supplier from the purchases table */
+async function getSupplierStats(supplierId: number) {
+  const [row] = await db
+    .select({
+      totalPurchases: sql<string>`coalesce(sum(${purchasesTable.grandTotal}), 0)`,
+      outstandingPayment: sql<string>`coalesce(sum(case when ${purchasesTable.paymentStatus} != 'paid' then ${purchasesTable.grandTotal} else 0 end), 0)`,
+    })
+    .from(purchasesTable)
+    .where(eq(purchasesTable.supplierId, supplierId));
   return {
-    id: s.id, name: s.name, contactPerson: s.contactPerson ?? null,
-    phone: s.phone, email: s.email ?? null, gstNumber: s.gstNumber ?? null,
-    address: s.address ?? null, outstandingPayment: parseFloat(s.outstandingPayment),
-    totalPurchases: parseFloat(s.totalPurchases), rating: parseFloat(s.rating),
+    totalPurchases: parseFloat(row?.totalPurchases ?? "0"),
+    outstandingPayment: parseFloat(row?.outstandingPayment ?? "0"),
+  };
+}
+
+/** Batch-compute stats for all suppliers in one query */
+async function getAllSupplierStats(): Promise<Map<number, { totalPurchases: number; outstandingPayment: number }>> {
+  const rows = await db
+    .select({
+      supplierId: purchasesTable.supplierId,
+      totalPurchases: sql<string>`coalesce(sum(${purchasesTable.grandTotal}), 0)`,
+      outstandingPayment: sql<string>`coalesce(sum(case when ${purchasesTable.paymentStatus} != 'paid' then ${purchasesTable.grandTotal} else 0 end), 0)`,
+    })
+    .from(purchasesTable)
+    .groupBy(purchasesTable.supplierId);
+  const map = new Map<number, { totalPurchases: number; outstandingPayment: number }>();
+  for (const r of rows) {
+    map.set(r.supplierId, {
+      totalPurchases: parseFloat(r.totalPurchases),
+      outstandingPayment: parseFloat(r.outstandingPayment),
+    });
+  }
+  return map;
+}
+
+function toSupplier(
+  s: typeof suppliersTable.$inferSelect,
+  stats: { totalPurchases: number; outstandingPayment: number },
+) {
+  return {
+    id: s.id,
+    name: s.name,
+    contactPerson: s.contactPerson ?? null,
+    phone: s.phone,
+    email: s.email ?? null,
+    gstNumber: s.gstNumber ?? null,
+    address: s.address ?? null,
+    outstandingPayment: stats.outstandingPayment,
+    totalPurchases: stats.totalPurchases,
+    rating: parseFloat(s.rating),
     createdAt: s.createdAt.toISOString(),
   };
 }
@@ -20,8 +64,15 @@ router.get("/suppliers", async (req, res): Promise<void> => {
   const conditions: SQL[] = [];
   if (search) conditions.push(like(suppliersTable.name, `%${search}%`));
   const whereClause = conditions.length > 0 ? and(...conditions) : undefined;
-  const suppliers = await db.select().from(suppliersTable).where(whereClause);
-  res.json(suppliers.map(toSupplier));
+  const [suppliers, statsMap] = await Promise.all([
+    db.select().from(suppliersTable).where(whereClause),
+    getAllSupplierStats(),
+  ]);
+  res.json(
+    suppliers.map((s) =>
+      toSupplier(s, statsMap.get(s.id) ?? { totalPurchases: 0, outstandingPayment: 0 }),
+    ),
+  );
 });
 
 router.post("/suppliers", async (req, res): Promise<void> => {
@@ -33,14 +84,17 @@ router.post("/suppliers", async (req, res): Promise<void> => {
     phone: d.phone, email: d.email ?? undefined,
     gstNumber: d.gstNumber ?? undefined, address: d.address ?? undefined,
   }).returning();
-  res.status(201).json(toSupplier(supplier!));
+  res.status(201).json(toSupplier(supplier!, { totalPurchases: 0, outstandingPayment: 0 }));
 });
 
 router.get("/suppliers/:id", async (req, res): Promise<void> => {
   const id = parseInt(Array.isArray(req.params.id) ? req.params.id[0]! : req.params.id!, 10);
-  const [s] = await db.select().from(suppliersTable).where(eq(suppliersTable.id, id));
+  const [[s], stats] = await Promise.all([
+    db.select().from(suppliersTable).where(eq(suppliersTable.id, id)),
+    getSupplierStats(id),
+  ]);
   if (!s) { res.status(404).json({ error: "Not found" }); return; }
-  res.json(toSupplier(s));
+  res.json(toSupplier(s, stats));
 });
 
 router.patch("/suppliers/:id", async (req, res): Promise<void> => {
@@ -55,11 +109,13 @@ router.patch("/suppliers/:id", async (req, res): Promise<void> => {
   if (d.email !== undefined) updates.email = d.email;
   if (d.gstNumber !== undefined) updates.gstNumber = d.gstNumber;
   if (d.address !== undefined) updates.address = d.address;
-  if (d.outstandingPayment !== undefined) updates.outstandingPayment = String(d.outstandingPayment);
   if (d.rating !== undefined) updates.rating = String(d.rating);
-  const [updated] = await db.update(suppliersTable).set(updates).where(eq(suppliersTable.id, id)).returning();
+  const [[updated], stats] = await Promise.all([
+    db.update(suppliersTable).set(updates).where(eq(suppliersTable.id, id)).returning(),
+    getSupplierStats(id),
+  ]);
   if (!updated) { res.status(404).json({ error: "Not found" }); return; }
-  res.json(toSupplier(updated));
+  res.json(toSupplier(updated, stats));
 });
 
 router.delete("/suppliers/:id", async (req, res): Promise<void> => {
