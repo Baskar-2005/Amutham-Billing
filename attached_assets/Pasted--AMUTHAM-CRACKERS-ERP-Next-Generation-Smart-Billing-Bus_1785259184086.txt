@@ -1,0 +1,706 @@
+# AMUTHAM CRACKERS ERP
+## Next Generation Smart Billing & Business Management System
+
+You are an award-winning Product Designer, UX Architect, Motion Designer, Enterprise Software Architect, and Senior Full Stack Engineer.
+
+Build a production-ready, enterprise-grade Billing & Business Management System for **Amutham Crackers**.
+
+This is NOT a normal billing software.
+
+DO NOT build another Tally clone.
+
+DO NOT build another Busy clone.
+
+DO NOT build another Marg clone.
+
+Instead build a beautiful, modern Business Operating System that combines the elegance of Apple, the productivity of Notion, the polish of Linear, the analytics of Stripe Dashboard, and the simplicity of Shopify POS.
+
+The software should instantly communicate:
+
+• Premium
+• Fast
+• Intelligent
+• Reliable
+• Enterprise Grade
+• Modern
+• Easy to Learn
+
+Every interaction should feel smooth.
+
+Every animation should feel intentional.
+
+Every screen should feel handcrafted.
+
+--------------------------------------------------
+
+# DESIGN PHILOSOPHY
+
+Minimal
+
+Professional
+
+Premium
+
+Luxury
+
+Modern
+
+Editorial
+
+Glassmorphism
+
+Soft Shadows
+
+Floating Cards
+
+Large White Space
+
+Rounded Corners
+
+Smooth Motion
+
+Nothing should feel cluttered.
+
+--------------------------------------------------
+
+# TYPOGRAPHY
+
+Use **Poppins** throughout the entire application.
+
+Use a strong typography hierarchy.
+
+Large dashboard headings.
+
+Readable tables.
+
+Comfortable spacing.
+
+--------------------------------------------------
+
+# COLOR PALETTE
+
+Background
+#F8FAFC
+
+Surface
+#FFFFFF
+
+Primary
+#2563EB
+
+Success
+#10B981
+
+Warning
+#F59E0B
+
+Danger
+#EF4444
+
+Accent
+#7C3AED
+
+Glass
+rgba(255,255,255,.35)
+
+Everything should feel bright, premium and modern.
+
+NO DARK THEME.
+
+--------------------------------------------------
+
+# TECH STACK
+
+React
+
+TypeScript
+
+TailwindCSS
+
+Node.js
+
+Express
+
+PostgreSQL
+
+Prisma
+
+React Query
+
+React Hook Form
+
+Zod
+
+Framer Motion
+
+GSAP
+
+Shadcn UI
+
+Lucide Icons
+
+Recharts
+
+Socket.io
+
+Cloudinary
+
+PDF Generator
+
+Thermal Printer Support
+
+Barcode Support
+
+QR Code Support
+
+--------------------------------------------------
+
+# LOGIN EXPERIENCE
+
+Premium login screen.
+
+Animated business illustration.
+
+Glass login card.
+
+Remember me.
+
+Forgot password.
+
+Company logo.
+
+Beautiful welcome message.
+
+Smooth page transitions.
+
+--------------------------------------------------
+
+# DASHBOARD ⭐⭐⭐⭐⭐
+
+The dashboard should feel like a Business Command Center.
+
+Top Summary Cards
+
+Today's Revenue
+
+Today's Bills
+
+Monthly Revenue
+
+Pending Orders
+
+Total Customers
+
+Stock Value
+
+Profit
+
+Expenses
+
+Pending Payments
+
+Low Stock
+
+Animated Counters
+
+Interactive Charts
+
+Sales Timeline
+
+Monthly Growth
+
+Top Selling Products
+
+Category Performance
+
+Payment Methods
+
+Cash
+
+UPI
+
+Card
+
+Wholesale
+
+Retail
+
+Recent Bills
+
+Recent Activities
+
+Notifications
+
+Quick Actions
+
+Create Bill
+
+Add Product
+
+Purchase Entry
+
+Add Customer
+
+Expense Entry
+
+Everything should animate beautifully.
+
+--------------------------------------------------
+
+# BILLING PAGE ⭐⭐⭐⭐⭐
+
+This is the heart of the application.
+
+Left Panel
+
+Product Search
+
+Barcode Scanner
+
+QR Scanner
+
+Category Filter
+
+Recent Products
+
+Frequently Sold
+
+Product Images
+
+Center
+
+Large Product List
+
+Image
+
+Product
+
+Quantity
+
+Price
+
+Discount
+
+GST
+
+Stock
+
+Amount
+
+Right Panel
+
+Live Bill Summary
+
+Subtotal
+
+Discount
+
+Tax
+
+Grand Total
+
+Customer Selection
+
+Notes
+
+Payment Mode
+
+Cash
+
+UPI
+
+Card
+
+Split Payment
+
+Credit
+
+Buttons
+
+Save Bill
+
+Print Invoice
+
+WhatsApp Invoice
+
+Email Invoice
+
+Hold Bill
+
+Resume Bill
+
+Cancel Bill
+
+Everything updates instantly.
+
+--------------------------------------------------
+
+# PRODUCTS
+
+Premium data table.
+
+Product Images.
+
+Category.
+
+MRP.
+
+Selling Price.
+
+GST.
+
+Barcode.
+
+Stock.
+
+Status.
+
+Actions.
+
+Bulk Import.
+
+Bulk Export.
+
+Excel Support.
+
+QR Generation.
+
+Barcode Printing.
+
+--------------------------------------------------
+
+# INVENTORY
+
+Real-time stock.
+
+Warehouse view.
+
+Stock Transfer.
+
+Purchase History.
+
+Stock Adjustments.
+
+Low Stock Alerts.
+
+Fast Moving Products.
+
+Dead Stock Analysis.
+
+Stock Value.
+
+Inventory Timeline.
+
+--------------------------------------------------
+
+# PURCHASE MANAGEMENT
+
+Supplier Selection.
+
+Purchase Orders.
+
+Invoice Upload.
+
+GST Calculation.
+
+Payment Tracking.
+
+Pending Deliveries.
+
+Received Quantity.
+
+Purchase History.
+
+--------------------------------------------------
+
+# CUSTOMERS
+
+Customer Profiles.
+
+Purchase History.
+
+GST Number.
+
+Outstanding Amount.
+
+Loyalty Points.
+
+Reward Program.
+
+Favorite Products.
+
+WhatsApp Integration.
+
+--------------------------------------------------
+
+# SUPPLIERS
+
+Supplier Details.
+
+Purchase Records.
+
+Outstanding Payments.
+
+GST Details.
+
+Documents.
+
+Performance Rating.
+
+--------------------------------------------------
+
+# ORDERS
+
+Retail Orders.
+
+Wholesale Orders.
+
+Online Orders.
+
+Pending.
+
+Delivered.
+
+Cancelled.
+
+Returned.
+
+--------------------------------------------------
+
+# REPORTS
+
+Daily Sales
+
+Weekly Sales
+
+Monthly Sales
+
+Yearly Sales
+
+GST Report
+
+Inventory Report
+
+Purchase Report
+
+Expense Report
+
+Customer Report
+
+Supplier Report
+
+Profit & Loss
+
+Top Products
+
+Slow Moving Products
+
+Export to PDF and Excel.
+
+--------------------------------------------------
+
+# ANALYTICS ⭐⭐⭐⭐⭐
+
+Beautiful interactive dashboard.
+
+Sales Heatmap.
+
+Revenue Forecast.
+
+Category Performance.
+
+Festival Sales Analysis.
+
+Peak Sales Hours.
+
+Inventory Trends.
+
+Profit Margin.
+
+Growth Analysis.
+
+Customer Insights.
+
+Everything should use premium charts.
+
+--------------------------------------------------
+
+# EMPLOYEE MANAGEMENT
+
+Cashiers.
+
+Managers.
+
+Attendance.
+
+Permissions.
+
+Activity Logs.
+
+--------------------------------------------------
+
+# SETTINGS
+
+Business Details.
+
+GST Settings.
+
+Invoice Settings.
+
+Thermal Printer.
+
+Barcode Printer.
+
+Tax Rules.
+
+Backup.
+
+Notifications.
+
+Roles.
+
+Permissions.
+
+--------------------------------------------------
+
+# NOTIFICATIONS
+
+Low Stock.
+
+Payment Due.
+
+Supplier Due.
+
+Pending Orders.
+
+Backup Success.
+
+Daily Summary.
+
+--------------------------------------------------
+
+# BACKUP
+
+Automatic Backup.
+
+Manual Backup.
+
+Restore.
+
+Cloud Sync.
+
+--------------------------------------------------
+
+# INVOICE DESIGNER
+
+Multiple invoice templates.
+
+Business logo.
+
+QR Code.
+
+GST Details.
+
+Terms & Conditions.
+
+Signature.
+
+Custom Footer.
+
+--------------------------------------------------
+
+# PREMIUM FEATURES ⭐⭐⭐⭐⭐
+
+AI Sales Forecast
+
+Festival Demand Prediction
+
+Inventory Prediction
+
+Smart Reorder Suggestions
+
+Barcode Scanner
+
+QR Scanner
+
+Thermal Printing
+
+Bluetooth Printing
+
+WhatsApp Invoice
+
+Email Invoice
+
+Customer Loyalty
+
+Reward Points
+
+Coupon System
+
+Offline Billing
+
+Automatic Cloud Sync
+
+Audit Logs
+
+Multi User
+
+Multi Store Ready
+
+Role-Based Access
+
+Real-Time Dashboard
+
+--------------------------------------------------
+
+# MICRO INTERACTIONS
+
+Cards gently float.
+
+Buttons have magnetic hover.
+
+Tables animate smoothly.
+
+Charts animate on load.
+
+Page transitions are fluid.
+
+Glass reflections move subtly.
+
+Notifications slide elegantly.
+
+Loading skeletons.
+
+Nothing should feel static.
+
+--------------------------------------------------
+
+# PERFORMANCE
+
+Fast.
+
+Responsive.
+
+Keyboard shortcuts.
+
+Virtualized tables.
+
+Optimized rendering.
+
+Lazy loading.
+
+Lighthouse 100.
+
+Offline support for billing.
+
+--------------------------------------------------
+
+# FINAL GOAL
+
+Create the most premium billing software ever built for a crackers business.
+
+The owner should feel like they are using an intelligent Business Operating System rather than ordinary accounting software.
+
+Every page should look polished enough to compete with the best modern SaaS products while remaining practical for daily retail operations.
+
+The software must be scalable, production-ready, visually stunning, highly responsive, and easy enough that even first-time staff members can learn it within minutes.

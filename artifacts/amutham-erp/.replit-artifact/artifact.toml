@@ -1,0 +1,27 @@
+kind = "web"
+previewPath = "/"
+title = "Amutham Crackers ERP"
+version = "1.0.0"
+id = "artifacts/amutham-erp"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 20506
+
+[services.development]
+run = "pnpm --filter @workspace/amutham-erp run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/amutham-erp", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/amutham-erp/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "20506"
+BASE_PATH = "/"

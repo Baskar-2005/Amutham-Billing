@@ -1,0 +1,4 @@
+- [API base URL](api-base-url.md) — generated client paths already include /api; setBaseUrl must NOT add /api again
+- [Auth token pattern](auth-token.md) — SHA-256 of (password + "amutham_salt"); token format is "id:hash"; setAuthTokenGetter reads localStorage key auth_token
+- [API server mount](api-server-mount.md) — Express app mounts router at /api in app.ts; all route handlers use paths without /api prefix
+- [Wouter dedupe](wouter-dedupe.md) — add wouter to vite dedupe array to prevent multiple context instances during HMR
