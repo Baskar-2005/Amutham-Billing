@@ -142,25 +142,20 @@ export default function Billing() {
     }
     createBillMutation.mutate({
       data: {
-        billNumber: billNumberRef.current,
         customerId: selectedCustomer?.id ?? undefined,
         customerName: customerName || 'Walk-in Customer',
         customerPhone: customerPhone || undefined,
+        // API calculates subtotal/tax/grandTotal itself; discount is a % (0–100)
         items: billItems.map(({ productId, quantity, unitPrice, discount, gstPercent }) => ({
           productId,
-          productName: billItems.find((i) => i.productId === productId)!.productName,
           quantity,
           unitPrice,
-          discount,
+          // convert flat ₹ discount to percentage; clamp 0–100
+          discount: unitPrice > 0 ? Math.min(100, Math.max(0, (discount / unitPrice) * 100)) : 0,
           gstPercent,
-          amount: (unitPrice - discount) * quantity,
         })),
-        subtotal: subtotal.toFixed(2) as any,
-        discountAmount: '0' as any,
-        taxAmount: taxAmount.toFixed(2) as any,
-        grandTotal: grandTotal.toFixed(2) as any,
+        discountAmount: 0,
         paymentMode,
-        status: 'paid',
       },
     });
   };
