@@ -220,9 +220,9 @@ export default function Bills() {
       {!statsLoading && stats && (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           <MiniStat label="Today's Bills" value={stats.todayCount} icon={FileText} accent="bg-amber-500" />
-          <MiniStat label="Today's Revenue" value={fmtShort(stats.todayRevenue)} icon={TrendingUp} accent="bg-emerald-500" />
+          <MiniStat label="Today's Revenue" value={fmtShort(Number(stats.todayRevenue))} icon={TrendingUp} accent="bg-emerald-500" />
           <MiniStat label="Pending Bills" value={stats.pendingCount} icon={AlertCircle} accent="bg-orange-500" />
-          <MiniStat label="Pending Amount" value={fmtShort(stats.pendingAmount)} icon={Clock} accent="bg-red-500" />
+          <MiniStat label="Pending Amount" value={fmtShort(Number(stats.pendingAmount))} icon={Clock} accent="bg-red-500" />
         </div>
       )}
 
