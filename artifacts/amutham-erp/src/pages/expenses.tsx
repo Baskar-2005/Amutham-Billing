@@ -265,12 +265,12 @@ export default function Expenses() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="description">Description *</Label>
-              <Input id="description" name="description" required placeholder="Shop rent for July 2026" />
+              <Input id="description" name="description" required placeholder="e.g. Monthly shop rent" />
             </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="amount">Amount (₹) *</Label>
-                <Input id="amount" name="amount" type="number" step="0.01" min="0" required placeholder="15000" />
+                <Input id="amount" name="amount" type="number" step="0.01" min="0" required placeholder="Enter amount" />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="date">Date *</Label>

@@ -298,7 +298,7 @@ function NewOrderModal({ onClose }: { onClose: () => void }) {
                 <input
                   value={customerName}
                   onChange={e => setCustomerName(e.target.value)}
-                  placeholder="e.g. Murugan Stores"
+                  placeholder="Customer / company name"
                   className="w-full bg-background border border-border rounded-xl px-3 py-2.5 text-sm text-foreground placeholder-muted-foreground/50 focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/20 transition-all"
                 />
               </div>
@@ -307,7 +307,7 @@ function NewOrderModal({ onClose }: { onClose: () => void }) {
                 <input
                   value={customerPhone}
                   onChange={e => setCustomerPhone(e.target.value)}
-                  placeholder="9876543210"
+                  placeholder="Phone number"
                   className="w-full bg-background border border-border rounded-xl px-3 py-2.5 text-sm text-foreground placeholder-muted-foreground/50 focus:outline-none focus:border-primary/50 focus:ring-1 focus:ring-primary/20 transition-all"
                 />
               </div>
