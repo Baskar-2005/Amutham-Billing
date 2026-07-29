@@ -40,11 +40,15 @@ router.post("/purchases", async (req, res): Promise<void> => {
   if (!supplier) { res.status(404).json({ error: "Supplier not found" }); return; }
   const purchaseNumber = `PO-${Date.now()}-${++counter}`;
   let subtotal = 0; let taxAmount = 0;
+  const productIds = d.items.map(i => i.productId);
+  const productRows = await db.select({ id: productsTable.id, name: productsTable.name })
+    .from(productsTable).where(sql`${productsTable.id} = ANY(${productIds})`);
+  const nameMap = new Map(productRows.map(p => [p.id, p.name]));
   const items = d.items.map(item => {
     const amount = item.quantity * item.unitCost;
     const tax = amount * (item.gstPercent ?? 18) / 100;
     subtotal += amount; taxAmount += tax;
-    return { productId: item.productId, productName: `Product ${item.productId}`, quantity: item.quantity, unitCost: item.unitCost, gstPercent: item.gstPercent ?? 18, amount };
+    return { productId: item.productId, productName: nameMap.get(item.productId) ?? `Product ${item.productId}`, quantity: item.quantity, unitCost: item.unitCost, gstPercent: item.gstPercent ?? 18, amount };
   });
   const grandTotal = subtotal + taxAmount;
   const [purchase] = await db.insert(purchasesTable).values({
