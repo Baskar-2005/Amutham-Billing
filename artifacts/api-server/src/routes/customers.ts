@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { db, customersTable, billsTable } from "@workspace/db";
+import { db, customersTable, billsTable, repaymentsTable } from "@workspace/db";
 import { eq, like, and, or, SQL, sql, desc } from "drizzle-orm";
 import { CreateCustomerBody, UpdateCustomerBody } from "@workspace/api-zod";
 
@@ -10,45 +10,54 @@ function calcLoyaltyPoints(totalSpent: number): number {
   return Math.floor(totalSpent / 100);
 }
 
-/** Live stats for one customer from the bills table */
+/** Live stats for one customer from bills minus repayments */
 async function getCustomerStats(customerId: number) {
-  const [row] = await db
-    .select({
+  const [[billRow], [repayRow]] = await Promise.all([
+    db.select({
       totalPurchases: sql<string>`coalesce(sum(${billsTable.grandTotal}), 0)`,
       totalBills: sql<string>`cast(count(*) as int)`,
-      outstandingAmount: sql<string>`coalesce(sum(case when ${billsTable.paymentMode} = 'credit' and ${billsTable.status} != 'cancelled' then ${billsTable.grandTotal} else 0 end), 0)`,
-    })
-    .from(billsTable)
-    .where(eq(billsTable.customerId, customerId));
-  const totalPurchases = parseFloat(row?.totalPurchases ?? "0");
+      creditTotal: sql<string>`coalesce(sum(case when ${billsTable.paymentMode} = 'credit' and ${billsTable.status} != 'cancelled' then ${billsTable.grandTotal} else 0 end), 0)`,
+    }).from(billsTable).where(eq(billsTable.customerId, customerId)),
+    db.select({
+      totalRepaid: sql<string>`coalesce(sum(${repaymentsTable.amount}), 0)`,
+    }).from(repaymentsTable).where(eq(repaymentsTable.customerId, customerId)),
+  ]);
+  const totalPurchases = parseFloat(billRow?.totalPurchases ?? "0");
+  const outstanding = Math.max(0, parseFloat(billRow?.creditTotal ?? "0") - parseFloat(repayRow?.totalRepaid ?? "0"));
   return {
     totalPurchases,
-    totalBills: Number(row?.totalBills ?? 0),
-    outstandingAmount: parseFloat(row?.outstandingAmount ?? "0"),
+    totalBills: Number(billRow?.totalBills ?? 0),
+    outstandingAmount: outstanding,
     loyaltyPoints: calcLoyaltyPoints(totalPurchases),
   };
 }
 
-/** Batch stats for all customers in one query */
+/** Batch stats for all customers in two queries */
 async function getAllCustomerStats(): Promise<Map<number, { totalPurchases: number; totalBills: number; outstandingAmount: number; loyaltyPoints: number }>> {
-  const rows = await db
-    .select({
+  const [billRows, repayRows] = await Promise.all([
+    db.select({
       customerId: billsTable.customerId,
       totalPurchases: sql<string>`coalesce(sum(${billsTable.grandTotal}), 0)`,
       totalBills: sql<string>`cast(count(*) as int)`,
-      outstandingAmount: sql<string>`coalesce(sum(case when ${billsTable.paymentMode} = 'credit' and ${billsTable.status} != 'cancelled' then ${billsTable.grandTotal} else 0 end), 0)`,
-    })
-    .from(billsTable)
-    .where(sql`${billsTable.customerId} is not null`)
-    .groupBy(billsTable.customerId);
+      creditTotal: sql<string>`coalesce(sum(case when ${billsTable.paymentMode} = 'credit' and ${billsTable.status} != 'cancelled' then ${billsTable.grandTotal} else 0 end), 0)`,
+    }).from(billsTable).where(sql`${billsTable.customerId} is not null`).groupBy(billsTable.customerId),
+    db.select({
+      customerId: repaymentsTable.customerId,
+      totalRepaid: sql<string>`coalesce(sum(${repaymentsTable.amount}), 0)`,
+    }).from(repaymentsTable).groupBy(repaymentsTable.customerId),
+  ]);
+  const repayMap = new Map<number, number>();
+  for (const r of repayRows) repayMap.set(r.customerId, parseFloat(r.totalRepaid));
+
   const map = new Map<number, { totalPurchases: number; totalBills: number; outstandingAmount: number; loyaltyPoints: number }>();
-  for (const r of rows) {
+  for (const r of billRows) {
     if (r.customerId === null) continue;
     const totalPurchases = parseFloat(r.totalPurchases);
+    const outstanding = Math.max(0, parseFloat(r.creditTotal) - (repayMap.get(r.customerId) ?? 0));
     map.set(r.customerId, {
       totalPurchases,
       totalBills: Number(r.totalBills),
-      outstandingAmount: parseFloat(r.outstandingAmount),
+      outstandingAmount: outstanding,
       loyaltyPoints: calcLoyaltyPoints(totalPurchases),
     });
   }

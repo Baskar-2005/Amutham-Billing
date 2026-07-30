@@ -261,6 +261,40 @@ export interface CustomerListResponse {
   limit: number;
 }
 
+export type RepaymentPaymentMode = typeof RepaymentPaymentMode[keyof typeof RepaymentPaymentMode];
+
+
+export const RepaymentPaymentMode = {
+  cash: 'cash',
+  upi: 'upi',
+  card: 'card',
+} as const;
+
+export interface Repayment {
+  id: number;
+  customerId: number;
+  amount: number;
+  paymentMode: RepaymentPaymentMode;
+  /** @nullable */
+  notes?: string | null;
+  createdAt: string;
+}
+
+export type RepaymentInputPaymentMode = typeof RepaymentInputPaymentMode[keyof typeof RepaymentInputPaymentMode];
+
+
+export const RepaymentInputPaymentMode = {
+  cash: 'cash',
+  upi: 'upi',
+  card: 'card',
+} as const;
+
+export interface RepaymentInput {
+  amount: number;
+  paymentMode?: RepaymentInputPaymentMode;
+  notes?: string;
+}
+
 export interface Supplier {
   id: number;
   name: string;

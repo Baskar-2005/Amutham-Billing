@@ -544,6 +544,47 @@ export const GetCustomerBillsResponse = zod.array(GetCustomerBillsResponseItem)
 
 
 /**
+ * @summary List repayments for a customer
+ */
+export const GetCustomerRepaymentsParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const GetCustomerRepaymentsResponseItem = zod.object({
+  "id": zod.number(),
+  "customerId": zod.number(),
+  "amount": zod.number(),
+  "paymentMode": zod.enum(['cash', 'upi', 'card']),
+  "notes": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+export const GetCustomerRepaymentsResponse = zod.array(GetCustomerRepaymentsResponseItem)
+
+
+/**
+ * @summary Record a credit repayment
+ */
+export const CreateRepaymentParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const CreateRepaymentBody = zod.object({
+  "amount": zod.number(),
+  "paymentMode": zod.enum(['cash', 'upi', 'card']).optional(),
+  "notes": zod.string().optional()
+})
+
+export const CreateRepaymentResponse = zod.object({
+  "id": zod.number(),
+  "customerId": zod.number(),
+  "amount": zod.number(),
+  "paymentMode": zod.enum(['cash', 'upi', 'card']),
+  "notes": zod.string().nullish(),
+  "createdAt": zod.string()
+})
+
+
+/**
  * @summary List suppliers
  */
 export const GetSuppliersQueryParams = zod.object({

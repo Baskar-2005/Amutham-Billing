@@ -70,6 +70,8 @@ import type {
   PurchaseInput,
   PurchaseListResponse,
   PurchaseUpdate,
+  Repayment,
+  RepaymentInput,
   SalesChartPoint,
   SalesReport,
   Settings,
@@ -2078,6 +2080,155 @@ export function useGetCustomerBills<TData = Awaited<ReturnType<typeof getCustome
 
 
 
+
+export const getGetCustomerRepaymentsUrl = (id: number,) => {
+
+
+
+
+  return `/api/customers/${id}/repayments`
+}
+
+/**
+ * @summary List repayments for a customer
+ */
+export const getCustomerRepayments = async (id: number, options?: Parameters<typeof customFetch>[1]): Promise<Repayment[]> => {
+
+  return customFetch<Repayment[]>(getGetCustomerRepaymentsUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetCustomerRepaymentsQueryKey = (id: number,) => {
+    return [
+    `/api/customers/${id}/repayments`
+    ] as const;
+    }
+
+
+export const getGetCustomerRepaymentsQueryOptions = <TData = Awaited<ReturnType<typeof getCustomerRepayments>>, TError = ErrorType<unknown>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCustomerRepayments>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetCustomerRepaymentsQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getCustomerRepayments>>> = ({ signal }) => getCustomerRepayments(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCustomerRepayments>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetCustomerRepaymentsQueryResult = NonNullable<Awaited<ReturnType<typeof getCustomerRepayments>>>
+export type GetCustomerRepaymentsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List repayments for a customer
+ */
+
+export function useGetCustomerRepayments<TData = Awaited<ReturnType<typeof getCustomerRepayments>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCustomerRepayments>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetCustomerRepaymentsQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateRepaymentUrl = (id: number,) => {
+
+
+
+
+  return `/api/customers/${id}/repayments`
+}
+
+/**
+ * @summary Record a credit repayment
+ */
+export const createRepayment = async (id: number,
+    repaymentInput: RepaymentInput, options?: Parameters<typeof customFetch>[1]): Promise<Repayment> => {
+
+  return customFetch<Repayment>(getCreateRepaymentUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(repaymentInput)
+  }
+);}
+
+
+
+
+
+export const getCreateRepaymentMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createRepayment>>, TError,{id: number;data: BodyType<RepaymentInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createRepayment>>, TError,{id: number;data: BodyType<RepaymentInput>}, TContext> => {
+
+const mutationKey = ['createRepayment'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createRepayment>>, {id: number;data: BodyType<RepaymentInput>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  createRepayment(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateRepaymentMutationResult = NonNullable<Awaited<ReturnType<typeof createRepayment>>>
+    export type CreateRepaymentMutationBody = BodyType<RepaymentInput>
+    export type CreateRepaymentMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Record a credit repayment
+ */
+export const useCreateRepayment = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createRepayment>>, TError,{id: number;data: BodyType<RepaymentInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createRepayment>>,
+        TError,
+        {id: number;data: BodyType<RepaymentInput>},
+        TContext
+      > => {
+      return useMutation(getCreateRepaymentMutationOptions(options));
+    }
 
 export const getGetSuppliersUrl = (params?: GetSuppliersParams,) => {
   const normalizedParams = new URLSearchParams();

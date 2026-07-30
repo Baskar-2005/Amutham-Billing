@@ -518,6 +518,50 @@ paths:
                 items:
                   $ref: "#/components/schemas/Bill"
 
+  /customers/{id}/repayments:
+    get:
+      operationId: getCustomerRepayments
+      tags: [customers]
+      summary: List repayments for a customer
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: number
+      responses:
+        "200":
+          description: Repayment list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Repayment"
+    post:
+      operationId: createRepayment
+      tags: [customers]
+      summary: Record a credit repayment
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: number
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RepaymentInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Repayment"
+
   # ──────── SUPPLIERS ────────
   /suppliers:
     get:
@@ -1570,6 +1614,36 @@ components:
         limit:
           type: number
       required: [customers, total, page, limit]
+
+    Repayment:
+      type: object
+      properties:
+        id:
+          type: number
+        customerId:
+          type: number
+        amount:
+          type: number
+        paymentMode:
+          type: string
+          enum: [cash, upi, card]
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+      required: [id, customerId, amount, paymentMode, createdAt]
+
+    RepaymentInput:
+      type: object
+      properties:
+        amount:
+          type: number
+        paymentMode:
+          type: string
+          enum: [cash, upi, card]
+        notes:
+          type: string
+      required: [amount]
 
     # ──────── SUPPLIERS ────────
     Supplier:

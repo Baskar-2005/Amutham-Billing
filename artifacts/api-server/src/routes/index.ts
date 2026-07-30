@@ -13,6 +13,7 @@ import employeesRouter from "./employees";
 import expensesRouter from "./expenses";
 import reportsRouter from "./reports";
 import settingsRouter from "./settings";
+import repaymentsRouter from "./repayments";
 
 const router: IRouter = Router();
 
@@ -30,5 +31,6 @@ router.use(employeesRouter);
 router.use(expensesRouter);
 router.use(reportsRouter);
 router.use(settingsRouter);
+router.use(repaymentsRouter);
 
 export default router;

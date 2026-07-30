@@ -5,8 +5,12 @@ import {
   useUpdateCustomer,
   useDeleteCustomer,
   useGetCustomerBills,
+  useGetCustomerRepayments,
+  useCreateRepayment,
   getGetCustomersQueryKey,
+  getGetCustomerRepaymentsQueryKey,
 } from '@workspace/api-client-react';
+import type { Repayment } from '@workspace/api-client-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -40,7 +44,7 @@ import {
   CheckCircle2, Clock, XCircle, PauseCircle,
   Banknote, Smartphone, Receipt, ChevronDown, ChevronUp,
   TrendingUp, Package, Star, Copy, FileText,
-  Users, AlertCircle, Coins, ArrowUpDown,
+  Users, AlertCircle, Coins, ArrowUpDown, Wallet, ArrowDownLeft,
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useQueryClient } from '@tanstack/react-query';
@@ -102,6 +106,197 @@ const PAYMENT_LABEL: Record<string, { icon: React.ReactNode; label: string }> = 
 };
 
 type SortKey = 'name' | 'purchases' | 'outstanding' | 'loyalty';
+
+// ── Repayment helpers ──────────────────────────────────────────────────────
+
+const REPAY_MODE_CFG: Record<string, { icon: React.ReactNode; label: string }> = {
+  cash: { icon: <Banknote className="w-3.5 h-3.5" />, label: 'Cash' },
+  upi:  { icon: <Smartphone className="w-3.5 h-3.5" />, label: 'UPI' },
+  card: { icon: <CreditCard className="w-3.5 h-3.5" />, label: 'Card' },
+};
+
+// ── Record Payment Dialog ──────────────────────────────────────────────────
+
+function RecordPaymentDialog({
+  customer,
+  open,
+  onClose,
+}: {
+  customer: Customer;
+  open: boolean;
+  onClose: () => void;
+}) {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const [amount, setAmount] = useState('');
+  const [paymentMode, setPaymentMode] = useState('cash');
+  const [notes, setNotes] = useState('');
+  const [error, setError] = useState('');
+
+  const mutation = useCreateRepayment({
+    mutation: {
+      onSuccess: () => {
+        toast({ title: 'Payment recorded', description: `₹${parseFloat(amount).toLocaleString('en-IN')} received from ${customer.name}.` });
+        queryClient.invalidateQueries({ queryKey: getGetCustomersQueryKey() });
+        queryClient.invalidateQueries({ queryKey: getGetCustomerRepaymentsQueryKey(customer.id) });
+        setAmount(''); setNotes(''); setError('');
+        onClose();
+      },
+      onError: () => {
+        toast({ title: 'Failed to record payment', variant: 'destructive' });
+      },
+    },
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const num = parseFloat(amount);
+    if (!amount || isNaN(num) || num <= 0) { setError('Enter a valid positive amount'); return; }
+    if (num > customer.outstandingAmount) { setError(`Amount cannot exceed outstanding balance ₹${fmt(customer.outstandingAmount)}`); return; }
+    setError('');
+    mutation.mutate({ id: customer.id, data: { amount: num, paymentMode: paymentMode as 'cash' | 'upi' | 'card', notes: notes || undefined } });
+  };
+
+  const handleOpenChange = (o: boolean) => { if (!o) { setAmount(''); setNotes(''); setError(''); onClose(); } };
+
+  return (
+    <Dialog open={open} onOpenChange={handleOpenChange}>
+      <DialogContent className="max-w-sm">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-lg bg-emerald-50 flex items-center justify-center">
+              <Wallet className="w-4 h-4 text-emerald-600" />
+            </div>
+            Record Payment
+          </DialogTitle>
+        </DialogHeader>
+
+        {/* Customer & outstanding info */}
+        <div className="flex items-center gap-3 px-3 py-2.5 rounded-lg bg-muted/50 border border-border">
+          <div className={cn('w-8 h-8 rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0', avatarColor(customer.name))}>
+            {initials(customer.name)}
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="text-sm font-semibold text-foreground truncate">{customer.name}</p>
+            <p className="text-xs text-muted-foreground">{customer.phone}</p>
+          </div>
+          <div className="text-right shrink-0">
+            <p className="text-[10px] text-muted-foreground uppercase tracking-wide">Outstanding</p>
+            <p className="text-sm font-bold text-red-600">₹{fmt(customer.outstandingAmount)}</p>
+          </div>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-4 mt-1">
+          {/* Amount */}
+          <div className="space-y-1.5">
+            <Label htmlFor="repay-amount">Amount Received *</Label>
+            <div className="relative">
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground font-medium text-sm">₹</span>
+              <Input
+                id="repay-amount"
+                type="number"
+                min="1"
+                step="0.01"
+                placeholder="0.00"
+                className="pl-7"
+                value={amount}
+                onChange={e => { setAmount(e.target.value); setError(''); }}
+                autoFocus
+              />
+            </div>
+            {/* Quick-fill buttons */}
+            {customer.outstandingAmount > 0 && (
+              <div className="flex gap-1.5 flex-wrap">
+                {[customer.outstandingAmount, customer.outstandingAmount / 2, 1000, 500].filter((v, i, a) => v > 0 && a.indexOf(v) === i && v <= customer.outstandingAmount).slice(0, 3).map(v => (
+                  <button
+                    key={v}
+                    type="button"
+                    onClick={() => setAmount(String(v))}
+                    className="text-[10px] px-2 py-1 rounded bg-muted hover:bg-muted/80 border border-border text-muted-foreground transition-colors cursor-pointer"
+                  >
+                    ₹{v.toLocaleString('en-IN')}
+                  </button>
+                ))}
+              </div>
+            )}
+            {error && <p className="text-xs text-destructive">{error}</p>}
+          </div>
+
+          {/* Payment mode */}
+          <div className="space-y-1.5">
+            <Label>Payment Mode</Label>
+            <div className="grid grid-cols-3 gap-2">
+              {(['cash', 'upi', 'card'] as const).map(mode => {
+                const cfg = REPAY_MODE_CFG[mode]!;
+                return (
+                  <button
+                    key={mode}
+                    type="button"
+                    onClick={() => setPaymentMode(mode)}
+                    className={cn(
+                      'flex flex-col items-center gap-1 py-2 rounded-lg border text-xs font-medium transition-colors cursor-pointer',
+                      paymentMode === mode
+                        ? 'bg-primary/10 border-primary/40 text-primary'
+                        : 'bg-muted/40 border-border text-muted-foreground hover:bg-muted',
+                    )}
+                  >
+                    {cfg.icon} {cfg.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Notes */}
+          <div className="space-y-1.5">
+            <Label htmlFor="repay-notes">Notes <span className="text-muted-foreground font-normal">(optional)</span></Label>
+            <Input
+              id="repay-notes"
+              placeholder="e.g. Paid via Google Pay"
+              value={notes}
+              onChange={e => setNotes(e.target.value)}
+            />
+          </div>
+
+          <div className="flex justify-end gap-2 pt-1">
+            <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
+            <Button type="submit" disabled={mutation.isPending} className="gap-2 bg-emerald-600 hover:bg-emerald-700">
+              <ArrowDownLeft className="w-3.5 h-3.5" />
+              {mutation.isPending ? 'Saving…' : 'Record Payment'}
+            </Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+// ── Repayment Row ──────────────────────────────────────────────────────────
+
+function RepaymentRow({ repayment }: { repayment: Repayment }) {
+  const cfg = REPAY_MODE_CFG[repayment.paymentMode] ?? REPAY_MODE_CFG.cash!;
+  return (
+    <div className="flex items-center gap-3 px-4 py-3 border border-border rounded-xl bg-emerald-50/60">
+      <div className="w-8 h-8 rounded-lg bg-emerald-100 flex items-center justify-center shrink-0">
+        <ArrowDownLeft className="w-4 h-4 text-emerald-700" />
+      </div>
+      <div className="flex-1 min-w-0">
+        <p className="text-sm font-semibold text-emerald-800">Payment received</p>
+        <p className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
+          <Calendar className="w-3 h-3" />
+          {fmtDate(repayment.createdAt)} · {fmtTime(repayment.createdAt)}
+        </p>
+        {repayment.notes && <p className="text-xs text-muted-foreground italic mt-0.5">{repayment.notes}</p>}
+      </div>
+      <div className="flex items-center gap-2 shrink-0">
+        <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full bg-white border border-emerald-200 text-emerald-700">
+          {cfg.icon} {cfg.label}
+        </span>
+        <span className="text-sm font-bold text-emerald-700">+₹{fmt(repayment.amount)}</span>
+      </div>
+    </div>
+  );
+}
 
 // ── Bill types ─────────────────────────────────────────────────────────────
 
@@ -207,14 +402,29 @@ function BillRow({ bill }: { bill: Bill }) {
 
 // ── Purchase History Panel ─────────────────────────────────────────────────
 
-function PurchaseHistoryPanel({ customer, onClose }: { customer: Customer; onClose: () => void }) {
-  const { data: bills, isLoading } = useGetCustomerBills(customer.id, {
+function PurchaseHistoryPanel({
+  customer,
+  onClose,
+  onRepay,
+}: {
+  customer: Customer;
+  onClose: () => void;
+  onRepay: (c: Customer) => void;
+}) {
+  const [tab, setTab] = useState<'bills' | 'payments'>('bills');
+
+  const { data: bills, isLoading: billsLoading } = useGetCustomerBills(customer.id, {
     query: { enabled: true, queryKey: ['customerBills', customer.id] },
   });
+  const { data: repayments, isLoading: repaysLoading } = useGetCustomerRepayments(customer.id, {
+    query: { enabled: true, queryKey: getGetCustomerRepaymentsQueryKey(customer.id) },
+  });
+
   const billList = (bills ?? []) as Bill[];
+  const repayList = (repayments ?? []) as Repayment[];
   const totalSpend = billList.reduce((s, b) => s + b.grandTotal, 0);
   const paidCount = billList.filter(b => b.status === 'paid').length;
-  const outstanding = billList.filter(b => b.status === 'pending').reduce((s, b) => s + b.grandTotal, 0);
+  const totalRepaid = repayList.reduce((s, r) => s + r.amount, 0);
   const tier = loyaltyTier(customer.loyaltyPoints);
 
   return (
@@ -257,38 +467,108 @@ function PurchaseHistoryPanel({ customer, onClose }: { customer: Customer; onClo
           ))}
         </div>
 
-        {/* Outstanding alert */}
-        {outstanding > 0 && (
+        {/* Outstanding alert with repay button */}
+        {customer.outstandingAmount > 0 && (
           <div className="mx-4 mt-3 px-3 py-2 rounded-lg bg-red-50 border border-red-200 flex items-center gap-2 shrink-0">
             <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
-            <p className="text-xs text-red-700 font-medium">Outstanding pending amount: ₹{fmt(outstanding)}</p>
+            <div className="flex-1 min-w-0">
+              <p className="text-xs text-red-700 font-medium">
+                Outstanding credit: ₹{fmt(customer.outstandingAmount)}
+              </p>
+              {totalRepaid > 0 && (
+                <p className="text-[10px] text-red-500 mt-0.5">₹{fmt(totalRepaid)} already repaid</p>
+              )}
+            </div>
+            <button
+              onClick={() => onRepay(customer)}
+              className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium transition-colors cursor-pointer"
+            >
+              <Wallet className="w-3.5 h-3.5" /> Record Payment
+            </button>
           </div>
         )}
 
-        {/* Bill list */}
+        {/* Tab switcher */}
+        <div className="flex mx-4 mt-3 rounded-lg overflow-hidden border border-border shrink-0">
+          {([
+            { key: 'bills', label: `Bills (${billList.length})`, icon: <ShoppingBag className="w-3.5 h-3.5" /> },
+            { key: 'payments', label: `Payments (${repayList.length})`, icon: <ArrowDownLeft className="w-3.5 h-3.5" /> },
+          ] as const).map(t => (
+            <button
+              key={t.key}
+              onClick={() => setTab(t.key)}
+              className={cn(
+                'flex-1 flex items-center justify-center gap-1.5 py-2 text-xs font-medium transition-colors cursor-pointer',
+                tab === t.key ? 'bg-primary text-primary-foreground' : 'bg-muted/40 text-muted-foreground hover:bg-muted',
+              )}
+            >
+              {t.icon} {t.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Content */}
         <div className="flex-1 overflow-y-auto px-4 py-4 space-y-2">
-          {isLoading && (
-            <div className="space-y-2">
-              {[...Array(4)].map((_, i) => (
+          {/* Bills tab */}
+          {tab === 'bills' && (
+            <>
+              {billsLoading && [...Array(4)].map((_, i) => (
                 <div key={i} className="h-16 bg-muted/50 rounded-xl animate-pulse" />
               ))}
-            </div>
+              {!billsLoading && billList.length === 0 && (
+                <div className="flex flex-col items-center justify-center py-16 text-center">
+                  <div className="w-14 h-14 rounded-2xl bg-muted flex items-center justify-center mb-4">
+                    <ShoppingBag className="w-6 h-6 text-muted-foreground" />
+                  </div>
+                  <p className="font-medium text-foreground">No purchase history</p>
+                  <p className="text-xs text-muted-foreground mt-1">Bills will appear here once created</p>
+                </div>
+              )}
+              {!billsLoading && billList.length > 0 && (
+                <>
+                  <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5 mb-1">
+                    <TrendingUp className="w-3 h-3" /> {billList.length} bill{billList.length !== 1 ? 's' : ''} — tap any to expand
+                  </p>
+                  {billList.map(bill => <BillRow key={bill.id} bill={bill} />)}
+                </>
+              )}
+            </>
           )}
-          {!isLoading && billList.length === 0 && (
-            <div className="flex flex-col items-center justify-center py-16 text-center">
-              <div className="w-14 h-14 rounded-2xl bg-muted flex items-center justify-center mb-4">
-                <ShoppingBag className="w-6 h-6 text-muted-foreground" />
-              </div>
-              <p className="font-medium text-foreground">No purchase history</p>
-              <p className="text-xs text-muted-foreground mt-1">Bills will appear here once created</p>
-            </div>
-          )}
-          {!isLoading && billList.length > 0 && (
+
+          {/* Payments tab */}
+          {tab === 'payments' && (
             <>
-              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5 mb-1">
-                <TrendingUp className="w-3 h-3" /> {billList.length} bill{billList.length !== 1 ? 's' : ''} — tap any to expand
-              </p>
-              {billList.map(bill => <BillRow key={bill.id} bill={bill} />)}
+              {repaysLoading && [...Array(3)].map((_, i) => (
+                <div key={i} className="h-16 bg-muted/50 rounded-xl animate-pulse" />
+              ))}
+              {!repaysLoading && repayList.length === 0 && (
+                <div className="flex flex-col items-center justify-center py-16 text-center">
+                  <div className="w-14 h-14 rounded-2xl bg-muted flex items-center justify-center mb-4">
+                    <Wallet className="w-6 h-6 text-muted-foreground" />
+                  </div>
+                  <p className="font-medium text-foreground">No repayments yet</p>
+                  <p className="text-xs text-muted-foreground mt-1">Payments received against credit bills appear here</p>
+                  {customer.outstandingAmount > 0 && (
+                    <button
+                      onClick={() => onRepay(customer)}
+                      className="mt-4 flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium transition-colors cursor-pointer"
+                    >
+                      <Wallet className="w-4 h-4" /> Record First Payment
+                    </button>
+                  )}
+                </div>
+              )}
+              {!repaysLoading && repayList.length > 0 && (
+                <>
+                  <div className="flex items-center justify-between mb-1">
+                    <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider flex items-center gap-1.5">
+                      <ArrowDownLeft className="w-3 h-3" /> {repayList.length} payment{repayList.length !== 1 ? 's' : ''}
+                    </p>
+                    <p className="text-xs font-bold text-emerald-700">Total: ₹{fmt(totalRepaid)}</p>
+                  </div>
+                  {repayList.map(r => <RepaymentRow key={r.id} repayment={r} />)}
+                </>
+              )}
             </>
           )}
         </div>
@@ -363,11 +643,13 @@ function CustomerCard({
   onEdit,
   onDelete,
   onHistory,
+  onRepay,
 }: {
   customer: Customer;
   onEdit: (c: Customer) => void;
   onDelete: (c: Customer) => void;
   onHistory: (c: Customer) => void;
+  onRepay: (c: Customer) => void;
 }) {
   const { toast } = useToast();
   const [, setLocation] = useLocation();
@@ -486,8 +768,22 @@ function CustomerCard({
         </div>
       </div>
 
+      {/* Outstanding / Record Payment banner */}
+      {hasOutstanding && (
+        <button
+          onClick={() => onRepay(customer)}
+          className="mx-3 mb-1 flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition-colors cursor-pointer w-[calc(100%-1.5rem)]"
+        >
+          <div className="flex items-center gap-2 min-w-0">
+            <Wallet className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+            <span className="text-xs font-medium text-emerald-800 truncate">Record Payment</span>
+          </div>
+          <span className="text-xs font-bold text-red-600 shrink-0">₹{fmt(customer.outstandingAmount)} due</span>
+        </button>
+      )}
+
       {/* Actions */}
-      <div className="p-3 pt-3 mt-auto space-y-2">
+      <div className="p-3 pt-1 mt-auto space-y-2">
         {/* Primary actions */}
         <div className="grid grid-cols-3 gap-1.5">
           <button
@@ -562,6 +858,7 @@ export default function Customers() {
   const [editingCustomer, setEditingCustomer] = useState<Customer | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Customer | null>(null);
   const [historyCustomer, setHistoryCustomer] = useState<Customer | null>(null);
+  const [repayCustomer, setRepayCustomer] = useState<Customer | null>(null);
 
   const { data: customersData, isLoading } = useGetCustomers({ search });
 
@@ -629,7 +926,20 @@ export default function Customers() {
     <div className="p-7 space-y-6 max-w-[1400px]">
       {/* Purchase history panel */}
       {historyCustomer && (
-        <PurchaseHistoryPanel customer={historyCustomer} onClose={() => setHistoryCustomer(null)} />
+        <PurchaseHistoryPanel
+          customer={historyCustomer}
+          onClose={() => setHistoryCustomer(null)}
+          onRepay={c => { setHistoryCustomer(null); setRepayCustomer(c); }}
+        />
+      )}
+
+      {/* Record Payment dialog */}
+      {repayCustomer && (
+        <RecordPaymentDialog
+          customer={repayCustomer}
+          open={!!repayCustomer}
+          onClose={() => setRepayCustomer(null)}
+        />
       )}
 
       {/* Delete confirm */}
@@ -767,6 +1077,7 @@ export default function Customers() {
               onEdit={handleEdit}
               onDelete={c => setDeleteTarget(c)}
               onHistory={c => setHistoryCustomer(c)}
+              onRepay={c => setRepayCustomer(c)}
             />
           ))}
         </div>
