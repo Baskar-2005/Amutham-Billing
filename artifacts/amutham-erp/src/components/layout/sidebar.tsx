@@ -94,7 +94,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
           {!collapsed && (
             <div>
               <h1 className="font-semibold text-sm leading-none text-sidebar-foreground tracking-wide">
-                Amutham Crackers
+                Amuthan Crackers
               </h1>
               <p className="text-xs text-sidebar-foreground/50 mt-1">Business OS</p>
             </div>

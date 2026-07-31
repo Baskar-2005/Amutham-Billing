@@ -146,7 +146,7 @@ export default function Settings() {
               <Input
                 id="businessName" name="businessName"
                 defaultValue={settings?.businessName}
-                placeholder="Amutham Crackers"
+                placeholder="Amuthan Crackers"
                 onChange={markDirty}
               />
             </div>
@@ -168,7 +168,7 @@ export default function Settings() {
               <Input
                 id="email" name="email" type="email"
                 defaultValue={settings?.email || ''}
-                placeholder="info@amuthamcrackers.com"
+                placeholder="info@amuthancrackers.com"
                 onChange={markDirty}
               />
             </div>
@@ -243,7 +243,7 @@ export default function Settings() {
               <Textarea
                 id="invoiceFooter" name="invoiceFooter"
                 defaultValue={settings?.invoiceFooter || ''}
-                placeholder="Thank you for shopping at Amutham Crackers!"
+                placeholder="Thank you for shopping at Amuthan Crackers!"
                 rows={2}
                 onChange={markDirty}
                 className="resize-none"

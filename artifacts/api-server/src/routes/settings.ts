@@ -8,7 +8,7 @@ async function getOrCreateSettings() {
   const [existing] = await db.select().from(settingsTable);
   if (existing) return existing;
   const [created] = await db.insert(settingsTable).values({
-    businessName: "Amutham Crackers",
+    businessName: "Amuthan Crackers",
     businessAddress: "123 Main Street, Sivakasi, Tamil Nadu 626123",
     phone: "+91 98765 43210",
     gstNumber: "33AABCA1234A1ZB",

@@ -337,7 +337,7 @@ export default function Employees() {
               </div>
               <div className="space-y-2">
                 <Label htmlFor="email">Email</Label>
-                <Input id="email" name="email" type="email" defaultValue={editingEmployee?.email || ''} placeholder="ravi@amutham.com" />
+                <Input id="email" name="email" type="email" defaultValue={editingEmployee?.email || ''} placeholder="ravi@amuthan.com" />
               </div>
             </div>
             <div className="flex justify-end gap-2 pt-2">

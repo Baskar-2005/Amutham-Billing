@@ -176,7 +176,7 @@ export default function Billing() {
             <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center shadow-lg shadow-amber-500/20 flex-shrink-0">
               <span className="text-zinc-950 text-xs font-black">A</span>
             </div>
-            <span className="text-amber-400 font-bold tracking-widest text-sm">AMUTHAM POS</span>
+            <span className="text-amber-400 font-bold tracking-widest text-sm">AMUTHAN POS</span>
             <div className="ml-auto flex items-center gap-1.5 text-xs text-muted-foreground bg-card px-2 py-1 rounded-full border border-border">
               <FileText className="w-3 h-3 text-amber-500" />
               <span className="font-mono text-muted-foreground">{billNumberRef.current}</span>

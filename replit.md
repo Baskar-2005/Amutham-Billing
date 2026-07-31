@@ -1,4 +1,4 @@
-# Amutham Crackers ERP
+# Amuthan Crackers ERP
 
 A full-stack Business Management System for a crackers (fireworks) retail & wholesale business — billing/POS, inventory, customers, suppliers, GST reports, and employee management.
 

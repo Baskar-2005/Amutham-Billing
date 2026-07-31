@@ -4,7 +4,7 @@ import { z } from "zod/v4";
 
 export const settingsTable = pgTable("settings", {
   id: serial("id").primaryKey(),
-  businessName: text("business_name").notNull().default("Amutham Crackers"),
+  businessName: text("business_name").notNull().default("Amuthan Crackers"),
   businessAddress: text("business_address").notNull().default(""),
   phone: text("phone").notNull().default(""),
   email: text("email"),

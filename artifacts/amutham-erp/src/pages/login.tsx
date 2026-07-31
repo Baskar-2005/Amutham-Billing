@@ -52,7 +52,7 @@ export default function Login() {
           <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-white/10 ring-1 ring-white/20 mb-4">
             <Sparkles className="w-7 h-7 text-white" />
           </div>
-          <h1 className="text-2xl font-bold text-white tracking-tight">Amutham Crackers</h1>
+          <h1 className="text-2xl font-bold text-white tracking-tight">Amuthan Crackers</h1>
           <p className="text-white/60 text-sm mt-1">Sign in to your Business OS</p>
         </div>
 

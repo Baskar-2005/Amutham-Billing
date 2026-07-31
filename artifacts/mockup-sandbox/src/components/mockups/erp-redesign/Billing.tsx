@@ -69,7 +69,7 @@ export default function BillingTerminal() {
             <div className="w-7 h-7 rounded bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center shadow-lg shadow-amber-500/20">
               <span className="text-zinc-950 text-sm font-black">A</span>
             </div>
-            AMUTHAM POS
+            AMUTHAN POS
           </div>
           <div className="h-4 w-px bg-zinc-800 mx-2"></div>
           <div className="flex items-center gap-2 text-sm text-zinc-400">

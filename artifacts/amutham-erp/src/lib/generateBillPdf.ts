@@ -38,12 +38,12 @@ interface BillSettings {
 
 // ── HTML Builder ─────────────────────────────────────────────────────────────
 function buildBillHtml(bill: any, settings?: BillSettings): string {
-  const bizName    = settings?.businessName    ?? 'AMUTHAM CRACKERS';
+  const bizName    = settings?.businessName    ?? 'AMUTHAN CRACKERS';
   const bizAddr    = settings?.businessAddress ?? '14, Bazaar Street, Sivakasi – 626 123, Tamil Nadu';
   const bizPhone   = settings?.phone           ?? '9843099000';
-  const bizEmail   = settings?.email           ?? 'info@amuthamcrackers.com';
+  const bizEmail   = settings?.email           ?? 'info@amuthancrackers.com';
   const bizGst     = settings?.gstNumber       ?? 'TN33ZZ0001Z1Z1';
-  const bizFooter  = settings?.invoiceFooter   ?? 'Thank you for shopping at Amutham Crackers!';
+  const bizFooter  = settings?.invoiceFooter   ?? 'Thank you for shopping at Amuthan Crackers!';
 
   // Format business name for display: last word gets amber colour
   const nameParts  = bizName.trim().split(/\s+/);

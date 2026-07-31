@@ -169,7 +169,7 @@ export default function Dashboard() {
             <div className="flex items-center gap-2">
               <Flame className="w-7 h-7 text-amber-500" />
               <div>
-                <h1 className="text-lg font-bold text-white tracking-tight">Amutham</h1>
+                <h1 className="text-lg font-bold text-white tracking-tight">Amuthan</h1>
                 <p className="text-[10px] text-amber-400 font-medium tracking-wider uppercase">Crackers</p>
               </div>
             </div>
